@@ -22,6 +22,12 @@ prints a message and exits with code 0.
 | `GetInstalledCursorThemes` | `() -> as` | Return installed cursor theme names. |
 | `GetCurrentCursorTheme` | `() -> s` | Return the active cursor theme name. |
 | `SetCursorTheme` | `(ss) -> b` | Set light and dark cursor themes. The theme for the current color scheme is applied. |
+| `GetInstalledQtWidgetThemes` | `() -> as` | Return installed QWidget style names. |
+| `GetCurrentQtWidgetTheme` | `() -> s` | Return the active QWidget style name. |
+| `SetQtWidgetTheme` | `(ss) -> b` | Set light and dark QWidget styles. The style for the current color scheme is applied. |
+| `GetInstalledQtQuickThemes` | `() -> as` | Return installed QtQuick style names. |
+| `GetCurrentQtQuickTheme` | `() -> s` | Return the active QtQuick style name. |
+| `SetQtQuickTheme` | `(ss) -> b` | Set light and dark QtQuick styles. The style for the current color scheme is applied. |
 
 ## Properties
 
@@ -36,6 +42,12 @@ prints a message and exits with code 0.
 | `CurrentCursorTheme` | `s` | read-only | Currently active cursor theme. |
 | `LightCursorTheme` | `s` | read-write | Cursor theme configured for light mode. |
 | `DarkCursorTheme` | `s` | read-write | Cursor theme configured for dark mode. |
+| `CurrentQtWidgetTheme` | `s` | read-only | Currently active QWidget style. |
+| `LightQtWidgetTheme` | `s` | read-write | QWidget style configured for light mode. |
+| `DarkQtWidgetTheme` | `s` | read-write | QWidget style configured for dark mode. |
+| `CurrentQtQuickTheme` | `s` | read-only | Currently active QtQuick style. |
+| `LightQtQuickTheme` | `s` | read-write | QtQuick style configured for light mode. |
+| `DarkQtQuickTheme` | `s` | read-write | QtQuick style configured for dark mode. |
 
 ## Examples
 
@@ -84,4 +96,20 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user get-property org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager LightCursorTheme
+
+# List installed QWidget and QtQuick styles
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledQtWidgetThemes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledQtQuickThemes
+
+# Set light and dark QWidget and QtQuick themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetQtWidgetTheme ss "Breeze" "Darkly"
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetQtQuickTheme ss "Basic" "Material"
 ```

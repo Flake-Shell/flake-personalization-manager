@@ -201,6 +201,19 @@
         }
       }
     },
+    "//third_party:qt_extension.bzl%qt6": {
+      "general": {
+        "bzlTransitiveDigest": "ee6utOLoeJNJIfkgz2i8secrWAfgHqGLXg4xk0ul2mg=",
+        "usagesDigest": "hgVKitnTGThqNkKjKCunwXULJZFEy8kqTmkKEEwlUNE=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "qt6": {
+            "repoRuleId": "@@//third_party:qt_extension.bzl%_qt6_repo",
+            "attributes": {}
+          }
+        }
+      }
+    },
     "@@rules_kotlin+//src/main/starlark/core/repositories:bzlmod_setup.bzl%rules_kotlin_extensions": {
       "general": {
         "bzlTransitiveDigest": "WDuVCwqV73DvcHB5Of+02lhUZgPxr9MqtpvMRyUi0eQ=",

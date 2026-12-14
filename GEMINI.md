@@ -49,6 +49,14 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetCurrentCursorTheme() -> s`: Return the active cursor theme name.
 - `SetCursorTheme(s light_theme, s dark_theme) -> b`: Set the cursor themes
   for light and dark modes and apply the theme for the current color scheme.
+- `GetInstalledQtWidgetThemes() -> as`: Return installed QWidget style names.
+- `GetCurrentQtWidgetTheme() -> s`: Return the active QWidget style name.
+- `SetQtWidgetTheme(s light_theme, s dark_theme) -> b`: Set the QWidget styles
+  for light and dark modes and apply the style for the current color scheme.
+- `GetInstalledQtQuickThemes() -> as`: Return installed QtQuick style names.
+- `GetCurrentQtQuickTheme() -> s`: Return the active QtQuick style name.
+- `SetQtQuickTheme(s light_theme, s dark_theme) -> b`: Set the QtQuick styles
+  for light and dark modes and apply the style for the current color scheme.
 
 ### Properties
 
@@ -61,6 +69,12 @@ The project follows a modular architecture where each theme manager is a separat
 - `CurrentCursorTheme` (s, read-only): Currently active cursor theme.
 - `LightCursorTheme` (s, read-write): Cursor theme configured for light mode.
 - `DarkCursorTheme` (s, read-write): Cursor theme configured for dark mode.
+- `CurrentQtWidgetTheme` (s, read-only): Currently active QWidget style.
+- `LightQtWidgetTheme` (s, read-write): QWidget style configured for light mode.
+- `DarkQtWidgetTheme` (s, read-write): QWidget style configured for dark mode.
+- `CurrentQtQuickTheme` (s, read-only): Currently active QtQuick style.
+- `LightQtQuickTheme` (s, read-write): QtQuick style configured for light mode.
+- `DarkQtQuickTheme` (s, read-write): QtQuick style configured for dark mode.
 
 ## Code Style Guidelines
 
@@ -217,8 +231,8 @@ Currently implemented:
 - [x] GTK theme manager
 - [x] Icon theme manager
 - [x] Cursor theme manager
+- [x] Qt theme manager
 - [x] D-Bus integration
-- [ ] Qt theme manager
 - [ ] Mode manager
 - [ ] Auto-toggling (CORN)
 

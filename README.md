@@ -29,6 +29,7 @@ The planned functionalities are:
 - Bazel.
 - `sdbus-c++` (D-Bus C++ bindings).
 - `glib-2.0`, `gio-2.0`, and `gobject-2.0` development files.
+- Qt6 Widgets development files.
 - Optional linters: `cpplint` and `clang-tidy`.
 
 ## Build the Project
@@ -49,7 +50,9 @@ Run code checks:
 ```bash
 cpplint --recursive src/
 clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
-  -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include
+  -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
+  -I/usr/include/qt6 -I/usr/include/qt6/QtCore -I/usr/include/qt6/QtGui \
+  -I/usr/include/qt6/QtWidgets -DQT_NO_KEYWORDS
 ```
 
 ## Configuration
@@ -73,10 +76,21 @@ dark_theme=gxde-dark
 [cursor]
 light_theme=Adwaita
 dark_theme=Breeze_Light
+
+[qt_widget]
+light_theme=Breeze
+dark_theme=Darkly
+
+[qt_quick]
+light_theme=Basic
+dark_theme=Material
 ```
 
 The program applies the configured theme for the current system color scheme
-when it starts.
+when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,
+`qt5ct/qt5ct.conf`, `QtProject/qtquickcontrols2.conf`, and
+`environment.d/60-flake-personalization-manager.conf` in the configuration
+directory.
 
 ## D-Bus Interface
 Please refer to [doc/dbus.md](./doc/dbus.md).
@@ -91,8 +105,8 @@ Please refer to [doc/dbus.md](./doc/dbus.md).
   - [x] Query installed cursor theme.
   - [x] Set installed cursor theme for light/dark mode.
 - Qt theming.
-  - [ ] Query installed Qt theme (QWidget + QtQuick).
-  - [ ] Set installed Qt theme for light/dark mode.
+  - [x] Query installed Qt theme (QWidget + QtQuick).
+  - [x] Set installed Qt theme for light/dark mode.
 - Light/dark mode.
   - [ ] Set system in light mode/dark mode.
   - [ ] Setup light mode/dark mode CORN auto-toggling.

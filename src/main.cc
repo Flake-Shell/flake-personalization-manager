@@ -23,6 +23,7 @@
 #include "src/dbus_manager/dbus_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/qt_theme_manager/qt_theme_manager.h"
 
 namespace {
 
@@ -53,11 +54,14 @@ int Main(int argc, char* argv[]) {
       flake::personalization::manager::IconThemeManager>(config.get());
   auto cursor_manager = std::make_unique<
       flake::personalization::manager::CursorThemeManager>(config.get());
+  auto qt_manager = std::make_unique<
+      flake::personalization::manager::QtThemeManager>(config.get());
 
   // Initialize D-Bus manager to ensure single instance before applying themes.
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(
-          gtk_manager.get(), icon_manager.get(), cursor_manager.get());
+          gtk_manager.get(), icon_manager.get(), cursor_manager.get(),
+          qt_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
       std::cout << "Another instance is already running. Exiting.\n";
@@ -95,7 +99,12 @@ int Main(int argc, char* argv[]) {
   }
   std::cout << "Cursor theme manager initialized\n";
 
-  // TODO(CharOfString): Initialize other theme managers (Qt).
+  // Initialize Qt theme manager.
+  if (!qt_manager->Initialize()) {
+    std::cerr << "Failed to initialize Qt theme manager\n";
+    return 1;
+  }
+  std::cout << "Qt theme manager initialized\n";
 
   // Run the main event loop.
   dbus_manager->Run();

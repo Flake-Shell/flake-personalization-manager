@@ -35,6 +35,7 @@ namespace manager {
 class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
+class QtThemeManager;
 
 /**
  * @brief Manages D-Bus service and interfaces.
@@ -53,10 +54,13 @@ class DBusManager {
    *                     Must outlive this DBusManager instance.
    * @param cursor_manager Pointer to the cursor theme manager to delegate to.
    *                       Must outlive this DBusManager instance.
+   * @param qt_manager Pointer to the Qt theme manager to delegate to.
+   *                   Must outlive this DBusManager instance.
    */
   explicit DBusManager(GtkThemeManager* gtk_manager,
                        IconThemeManager* icon_manager,
-                       CursorThemeManager* cursor_manager);
+                       CursorThemeManager* cursor_manager,
+                       QtThemeManager* qt_manager);
 
   /**
    * @brief Destroys the DBusManager instance.
@@ -141,9 +145,34 @@ class DBusManager {
    */
   std::string GetCurrentCursorTheme();
 
+  /**
+   * @brief Gets list of installed QWidget themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledQtWidgetThemes();
+
+  /**
+   * @brief Gets the current QWidget theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentQtWidgetTheme();
+
+  /**
+   * @brief Gets list of installed QtQuick themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledQtQuickThemes();
+
+  /**
+   * @brief Gets the current QtQuick theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentQtQuickTheme();
+
   GtkThemeManager* gtk_manager_;
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
+  QtThemeManager* qt_manager_;
   std::unique_ptr<sdbus::IConnection> connection_;
   std::unique_ptr<sdbus::IObject> adaptor_;
   std::atomic<bool> running_{false};

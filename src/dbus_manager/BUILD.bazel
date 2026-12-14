@@ -10,6 +10,7 @@ cc_library(
         "//src/cursor_theme_manager",
         "//src/gtk_theme_manager",
         "//src/icon_theme_manager",
+        "//src/qt_theme_manager",
         "//third_party:sdbus-cpp",
     ],
 )

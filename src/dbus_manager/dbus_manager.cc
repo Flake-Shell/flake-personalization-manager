@@ -29,6 +29,7 @@
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/qt_theme_manager/qt_theme_manager.h"
 
 namespace flake {
 namespace personalization {
@@ -52,8 +53,9 @@ constexpr char DBusInterface[] = "org.flake.PersonalizationManager";
 
 DBusManager::DBusManager(GtkThemeManager* gtk,
                          IconThemeManager* icon,
-                         CursorThemeManager* cursor)
-    : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor) {}
+                         CursorThemeManager* cursor, QtThemeManager* qt)
+    : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor),
+      qt_manager_(qt) {}  // NOLINT(whitespace/indent_namespace)
 
 DBusManager::~DBusManager() {
   Stop();
@@ -190,6 +192,56 @@ void DBusManager::RegisterVTable() {
           .withSetter([this](const std::string& theme) {
             cursor_manager_->SetDarkModeTheme(theme);
           }),
+      sdbus::registerMethod("GetInstalledQtWidgetThemes")
+          .implementedAs([this] { return GetInstalledQtWidgetThemes(); })
+          .withOutputParamNames("themes"),
+      sdbus::registerMethod("GetCurrentQtWidgetTheme")
+          .implementedAs([this] { return GetCurrentQtWidgetTheme(); })
+          .withOutputParamNames("theme"),
+      sdbus::registerMethod("SetQtWidgetTheme")
+          .implementedAs([this](const std::string& light_theme,
+                                const std::string& dark_theme) {
+            return qt_manager_->SetWidgetThemes(light_theme, dark_theme);
+          })
+          .withInputParamNames("light_theme", "dark_theme")
+          .withOutputParamNames("success"),
+      sdbus::registerProperty("CurrentQtWidgetTheme")
+          .withGetter([this] { return GetCurrentQtWidgetTheme(); }),
+      sdbus::registerProperty("LightQtWidgetTheme")
+          .withGetter([this] { return qt_manager_->GetLightWidgetTheme(); })
+          .withSetter([this](const std::string& theme) {
+            qt_manager_->SetLightWidgetTheme(theme);
+          }),
+      sdbus::registerProperty("DarkQtWidgetTheme")
+          .withGetter([this] { return qt_manager_->GetDarkWidgetTheme(); })
+          .withSetter([this](const std::string& theme) {
+            qt_manager_->SetDarkWidgetTheme(theme);
+          }),
+      sdbus::registerMethod("GetInstalledQtQuickThemes")
+          .implementedAs([this] { return GetInstalledQtQuickThemes(); })
+          .withOutputParamNames("themes"),
+      sdbus::registerMethod("GetCurrentQtQuickTheme")
+          .implementedAs([this] { return GetCurrentQtQuickTheme(); })
+          .withOutputParamNames("theme"),
+      sdbus::registerMethod("SetQtQuickTheme")
+          .implementedAs([this](const std::string& light_theme,
+                                const std::string& dark_theme) {
+            return qt_manager_->SetQuickThemes(light_theme, dark_theme);
+          })
+          .withInputParamNames("light_theme", "dark_theme")
+          .withOutputParamNames("success"),
+      sdbus::registerProperty("CurrentQtQuickTheme")
+          .withGetter([this] { return GetCurrentQtQuickTheme(); }),
+      sdbus::registerProperty("LightQtQuickTheme")
+          .withGetter([this] { return qt_manager_->GetLightQuickTheme(); })
+          .withSetter([this](const std::string& theme) {
+            qt_manager_->SetLightQuickTheme(theme);
+          }),
+      sdbus::registerProperty("DarkQtQuickTheme")
+          .withGetter([this] { return qt_manager_->GetDarkQuickTheme(); })
+          .withSetter([this](const std::string& theme) {
+            qt_manager_->SetDarkQuickTheme(theme);
+          }),
   }).forInterface(DBusInterface);
 }
 
@@ -215,6 +267,22 @@ std::vector<std::string> DBusManager::GetInstalledCursorThemes() {
 
 std::string DBusManager::GetCurrentCursorTheme() {
   return cursor_manager_->GetCurrentTheme();
+}
+
+std::vector<std::string> DBusManager::GetInstalledQtWidgetThemes() {
+  return qt_manager_->GetInstalledWidgetThemes();
+}
+
+std::string DBusManager::GetCurrentQtWidgetTheme() {
+  return qt_manager_->GetCurrentWidgetTheme();
+}
+
+std::vector<std::string> DBusManager::GetInstalledQtQuickThemes() {
+  return qt_manager_->GetInstalledQuickThemes();
+}
+
+std::string DBusManager::GetCurrentQtQuickTheme() {
+  return qt_manager_->GetCurrentQuickTheme();
 }
 
 }  // namespace manager

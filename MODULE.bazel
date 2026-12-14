@@ -12,3 +12,7 @@ bazel_dep(name = "rules_pkg", version = "1.0.1")
 # Register glib extension
 glib = use_extension("//third_party:glib_extension.bzl", "glib")
 use_repo(glib, "glib")
+
+# Register Qt6 extension
+qt6 = use_extension("//third_party:qt_extension.bzl", "qt6")
+use_repo(qt6, "qt6")
