@@ -54,6 +54,10 @@ int Main(int argc, char* argv[]) {
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(gtk_manager.get());
   if (!dbus_manager->Initialize()) {
+    if (dbus_manager->IsAlreadyRunning()) {
+      std::cout << "Another instance is already running. Exiting.\n";
+      return 0;
+    }
     std::cerr << "Failed to initialize D-Bus manager\n";
     return 1;
   }

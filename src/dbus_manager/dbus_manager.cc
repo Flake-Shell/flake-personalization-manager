@@ -72,6 +72,10 @@ class DBusManager::Impl {
       connection_->enterEventLoopAsync();
       return true;
     } catch (const sdbus::Error& e) {
+      if (e.getName() == "org.freedesktop.DBus.Error.FileExists") {
+        already_running_ = true;
+        return false;
+      }
       std::cerr << "D-Bus initialization failed: " << e.getMessage()
                 << '\n';
       return false;
@@ -83,6 +87,12 @@ class DBusManager::Impl {
    * @return true if connected, false otherwise.
    */
   bool IsConnected() const { return connection_ != nullptr; }
+
+  /**
+   * @brief Checks if another instance already owns the service name.
+   * @return true if another instance is running, false otherwise.
+   */
+  bool IsAlreadyRunning() const { return already_running_; }
 
   /**
    * @brief Runs the D-Bus event loop (blocking).
@@ -162,6 +172,7 @@ class DBusManager::Impl {
   std::unique_ptr<sdbus::IConnection> connection_;
   std::unique_ptr<sdbus::IObject> adaptor_;
   std::atomic<bool> running_;
+  bool already_running_ = false;
 };
 
 DBusManager::DBusManager(GtkThemeManager* gtk_theme_manager)
@@ -176,6 +187,10 @@ DBusManager::~DBusManager() {
 bool DBusManager::Initialize() { return impl_->Initialize(); }
 
 bool DBusManager::IsConnected() const { return impl_->IsConnected(); }
+
+bool DBusManager::IsAlreadyRunning() const {
+  return impl_->IsAlreadyRunning();
+}
 
 void DBusManager::Run() { impl_->Run(); }
 

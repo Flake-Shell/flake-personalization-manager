@@ -3,6 +3,12 @@
 - Object path: `/org/flake/PersonalizationManager`
 - Interface: `org.flake.PersonalizationManager`
 
+## Singleton
+
+The service is a singleton enforced by the D-Bus well-known name. If another
+instance already owns `org.flake.PersonalizationManager`, the new instance
+prints a message and exits with code 0.
+
 ## Methods
 
 | Method | Signature | Description |

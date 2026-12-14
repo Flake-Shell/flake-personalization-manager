@@ -68,6 +68,12 @@ class DBusManager {
   bool IsConnected() const;
 
   /**
+   * @brief Checks if another instance already owns the service name.
+   * @return true if another instance is running, false otherwise.
+   */
+  bool IsAlreadyRunning() const;
+
+  /**
    * @brief Runs the D-Bus event loop.
    *
    * This method blocks and processes D-Bus messages until Stop() is called.
