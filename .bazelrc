@@ -1,0 +1,20 @@
+# Google C++ style and strict checks
+build --cxxopt=-std=c++17
+build --host_cxxopt=-std=c++17
+
+# Enable all warnings as errors for Google style compliance
+build --copt=-Wall
+build --copt=-Wextra
+build --copt=-Werror
+
+# Enable position-independent code
+build --copt=-fPIC
+
+# Add project root to include path
+build --copt=-I.
+
+# Disable sandboxing for system library access
+build --spawn_strategy=local
+
+# Test output settings
+test --test_output=errors

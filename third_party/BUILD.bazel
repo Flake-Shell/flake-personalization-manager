@@ -1,0 +1,44 @@
+# System library dependencies for flake-personalization-manager.
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "sdbus-cpp",
+    linkopts = [
+        "-lsdbus-c++",
+        "-lsystemd",
+    ],
+)
+
+cc_library(
+    name = "glib",
+    linkopts = [
+        "-lglib-2.0",
+    ],
+    copts = [
+        "-I/usr/include/glib-2.0",
+        "-I/usr/lib/glib-2.0/include",
+        "-I/usr/include/libmount",
+        "-I/usr/include/blkid",
+        "-I/usr/include/sysprof-6",
+        "-pthread",
+    ],
+)
+
+cc_library(
+    name = "gio",
+    linkopts = [
+        "-lgio-2.0",
+    ],
+    deps = [":glib"],
+    copts = [
+        "-I/usr/include/glib-2.0",
+        "-I/usr/lib/glib-2.0/include",
+        "-I/usr/include/libmount",
+        "-I/usr/include/blkid",
+        "-I/usr/include/sysprof-6",
+        "-pthread",
+    ],
+)

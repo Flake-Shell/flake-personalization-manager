@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_binary(
+    name = "flake_personalization_manager",
+    srcs = ["main.cc"],
+    deps = [
+        "//src/dbus_manager",
+        "//src/gtk_theme_manager",
+    ],
+)

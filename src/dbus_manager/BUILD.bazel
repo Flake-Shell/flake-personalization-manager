@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "dbus_manager",
+    srcs = ["dbus_manager.cc"],
+    hdrs = ["dbus_manager.h"],
+    deps = [
+        "//src/gtk_theme_manager",
+        "//third_party:sdbus-cpp",
+    ],
+)

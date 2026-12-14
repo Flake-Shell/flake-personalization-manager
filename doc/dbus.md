@@ -1,0 +1,39 @@
+# D-Bus Interface Instructions
+- Service name: `org.flake.PersonalizationManager`
+- Object path: `/org/flake/PersonalizationManager`
+- Interface: `org.flake.PersonalizationManager`
+
+## Methods
+
+| Method | Signature | Description |
+| --- | --- | --- |
+| `GetInstalledGtkThemes` | `() -> as` | Return installed GTK theme names. |
+| `GetCurrentGtkTheme` | `() -> s` | Return the active GTK theme name. |
+| `SetGtkTheme` | `(ss) -> b` | Set light and dark GTK themes. The theme for the current color scheme is applied. |
+
+## Properties
+
+| Property | Type | Access | Description |
+| --- | --- | --- | --- |
+| `CurrentGtkTheme` | `s` | read-only | Currently active GTK theme. |
+| `LightGtkTheme` | `s` | read-write | GTK theme configured for light mode. |
+| `DarkGtkTheme` | `s` | read-write | GTK theme configured for dark mode. |
+
+## Examples
+
+```bash
+# List installed GTK themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledGtkThemes
+
+# Set light and dark GTK themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetGtkTheme ss "adw-gtk3" "adw-gtk3-dark"
+
+# Read the configured light theme
+busctl --user get-property org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager LightGtkTheme
+```

@@ -1,0 +1,14 @@
+"""Bazel module definition for flake-personalization-manager."""
+
+module(
+    name = "flake-personalization-manager",
+    version = "0.1.0",
+)
+
+bazel_dep(name = "platforms", version = "1.0.0")
+bazel_dep(name = "rules_cc", version = "0.2.17")
+bazel_dep(name = "rules_pkg", version = "1.0.1")
+
+# Register glib extension
+glib = use_extension("//third_party:glib_extension.bzl", "glib")
+use_repo(glib, "glib")

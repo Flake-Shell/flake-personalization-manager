@@ -1,0 +1,83 @@
+/* Copyright (C) 2026 CharOfString <root@charofstring.cc>
+ *
+ * This program is free software: you can redistribute it and/or modify it
+ * under the terms of the GNU General Public License as published by the Free
+ * Software Foundation, version 3.
+ *
+ * This program is distributed in the hope that it will be useful, but WITHOUT
+ * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or
+ * FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for
+ * more details.
+ *
+ * You should have received a copy of the GNU General Public License along
+ * with this program. If not, see <https://www.gnu.org/licenses/>.
+ * ----------------------------------------------------------------------------
+ * The main entry of the program.
+ */
+
+#include <iostream>
+#include <memory>
+
+#include "src/dbus_manager/dbus_manager.h"
+#include "src/gtk_theme_manager/gtk_theme_manager.h"
+
+namespace {
+
+/**
+ * @brief Main entry point for the personalization manager.
+ *
+ * This program manages system themes and appearance settings for Flake Shell.
+ * It provides D-Bus interfaces for querying and setting GTK, icon, cursor,
+ * and Qt themes with support for light and dark modes.
+ *
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return Exit code (0 for success).
+ */
+int Main(int argc, char* argv[]) {
+  // Suppress unused parameter warnings.
+  (void)argc;
+  (void)argv;
+
+  std::cout << "Flake Personalization Manager starting...\n";
+
+  // Initialize GTK theme manager.
+  auto gtk_manager = std::make_unique<
+      flake::personalization::manager::GtkThemeManager>();
+  if (!gtk_manager->Initialize()) {
+    std::cerr << "Failed to initialize GTK theme manager\n";
+    return 1;
+  }
+  std::cout << "GTK theme manager initialized\n";
+
+  // Initialize D-Bus manager.
+  auto dbus_manager = std::make_unique<
+      flake::personalization::manager::DBusManager>(gtk_manager.get());
+  if (!dbus_manager->Initialize()) {
+    std::cerr << "Failed to initialize D-Bus manager\n";
+    return 1;
+  }
+  std::cout << "D-Bus manager initialized\n";
+
+  // TODO(CharOfString): Initialize other theme managers (icon, cursor, Qt).
+
+  // Run the main event loop.
+  dbus_manager->Run();
+
+  return 0;
+}
+
+}  // namespace
+
+/**
+ * @brief Program entry point.
+ *
+ * Delegates to the internal Main() function.
+ *
+ * @param argc Argument count.
+ * @param argv Argument vector.
+ * @return Exit code from Main().
+ */
+int main(int argc, char* argv[]) {
+  return Main(argc, argv);
+}

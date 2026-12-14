@@ -1,0 +1,35 @@
+# System library dependencies for flake-personalization-manager.
+
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "sdbus-cpp",
+    linkopts = [
+        "-lsdbus-c++",
+        "-lsystemd",
+    ],
+)
+
+# Expose system glib headers as a cc_library.
+# Uses a filegroup-like approach to avoid Bazel's include path validation.
+cc_library(
+    name = "glib",
+    srcs = glob(["/usr/lib/glib-2.0/include/**/*.h"]),
+    hdrs = glob([
+        "/usr/include/glib-2.0/**/*.h",
+        "/usr/lib/glib-2.0/include/**/*.h",
+    ]),
+    includes = [
+        "/usr/include/glib-2.0",
+        "/usr/lib/glib-2.0/include",
+    ],
+    linkopts = ["-lglib-2.0"],
+)
+
+cc_library(
+    name = "gio",
+    deps = [":glib"],
+    linkopts = ["-lgio-2.0"],
+)
