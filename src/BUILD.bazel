@@ -6,7 +6,9 @@ cc_binary(
     name = "flake_personalization_manager",
     srcs = ["main.cc"],
     deps = [
+        "//src/config_manager",
         "//src/dbus_manager",
         "//src/gtk_theme_manager",
+        "//src/icon_theme_manager",
     ],
 )

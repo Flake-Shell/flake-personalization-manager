@@ -8,6 +8,7 @@ cc_library(
     hdrs = ["dbus_manager.h"],
     deps = [
         "//src/gtk_theme_manager",
+        "//src/icon_theme_manager",
         "//third_party:sdbus-cpp",
     ],
 )

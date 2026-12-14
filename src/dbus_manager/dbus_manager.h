@@ -18,31 +18,41 @@
 #ifndef SRC_DBUS_MANAGER_DBUS_MANAGER_H_
 #define SRC_DBUS_MANAGER_DBUS_MANAGER_H_
 
+#include <atomic>
 #include <memory>
 #include <string>
 #include <vector>
+
+namespace sdbus {
+class IConnection;
+class IObject;
+}  // namespace sdbus
 
 namespace flake {
 namespace personalization {
 namespace manager {
 
 class GtkThemeManager;
+class IconThemeManager;
 
 /**
  * @brief Manages D-Bus service and interfaces.
  *
  * This class handles D-Bus connection, service registration, and exposes
  * interfaces for theme management operations. It delegates theme operations
- * to the provided GtkThemeManager instance.
+ * to the provided theme manager instances.
  */
 class DBusManager {
  public:
   /**
    * @brief Constructs a DBusManager instance.
-   * @param gtk_theme_manager Pointer to the GTK theme manager to delegate to.
-   *                          Must outlive this DBusManager instance.
+   * @param gtk_manager Pointer to the GTK theme manager to delegate to.
+   *                    Must outlive this DBusManager instance.
+   * @param icon_manager Pointer to the icon theme manager to delegate to.
+   *                     Must outlive this DBusManager instance.
    */
-  explicit DBusManager(GtkThemeManager* gtk_theme_manager);
+  explicit DBusManager(GtkThemeManager* gtk_manager,
+                       IconThemeManager* icon_manager);
 
   /**
    * @brief Destroys the DBusManager instance.
@@ -86,8 +96,41 @@ class DBusManager {
   void Stop();
 
  private:
-  class Impl;
-  std::unique_ptr<Impl> impl_;
+  /**
+   * @brief Registers the D-Bus vtable with methods and properties.
+   */
+  void RegisterVTable();
+
+  /**
+   * @brief Gets list of installed GTK themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledGtkThemes();
+
+  /**
+   * @brief Gets the current GTK theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentGtkTheme();
+
+  /**
+   * @brief Gets list of installed icon themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledIconThemes();
+
+  /**
+   * @brief Gets the current icon theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentIconTheme();
+
+  GtkThemeManager* gtk_theme_manager_;
+  IconThemeManager* icon_theme_manager_;
+  std::unique_ptr<sdbus::IConnection> connection_;
+  std::unique_ptr<sdbus::IObject> adaptor_;
+  std::atomic<bool> running_{false};
+  bool already_running_ = false;
 };
 
 }  // namespace manager

@@ -7,6 +7,7 @@ cc_library(
     srcs = ["gtk_theme_manager.cc"],
     hdrs = ["gtk_theme_manager.h"],
     deps = [
+        "//src/config_manager",
         "@glib//:glib",
         "@glib//:gio",
     ],

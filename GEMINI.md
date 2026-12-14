@@ -21,6 +21,7 @@ Flake Personalization Manager is the theme manager for Flake Shell. It runs as a
 
 The project follows a modular architecture where each theme manager is a separate component:
 
+- **ConfigManager**: Loads and saves persistent theme configuration
 - **DBusManager**: Handles D-Bus service registration and interface exposure
 - **GtkThemeManager**: Manages GTK theme settings
 - **IconThemeManager**: Manages icon theme settings
@@ -40,12 +41,19 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetCurrentGtkTheme() -> s`: Return the active GTK theme name.
 - `SetGtkTheme(s light_theme, s dark_theme) -> b`: Set the GTK themes for
   light and dark modes and apply the theme for the current color scheme.
+- `GetInstalledIconThemes() -> as`: Return installed icon theme names.
+- `GetCurrentIconTheme() -> s`: Return the active icon theme name.
+- `SetIconTheme(s light_theme, s dark_theme) -> b`: Set the icon themes for
+  light and dark modes and apply the theme for the current color scheme.
 
 ### Properties
 
 - `CurrentGtkTheme` (s, read-only): Currently active GTK theme.
 - `LightGtkTheme` (s, read-write): GTK theme configured for light mode.
 - `DarkGtkTheme` (s, read-write): GTK theme configured for dark mode.
+- `CurrentIconTheme` (s, read-only): Currently active icon theme.
+- `LightIconTheme` (s, read-write): Icon theme configured for light mode.
+- `DarkIconTheme` (s, read-write): Icon theme configured for dark mode.
 
 ## Code Style Guidelines
 
@@ -145,6 +153,13 @@ class GtkThemeManager {
 };
 ```
 
+### Configuration
+
+Light and dark theme settings are persisted in
+`$XDG_CONFIG_HOME/flake-personalization-manager/config.ini` (or
+`~/.config/flake-personalization-manager/config.ini`). On startup, managers
+load configured themes and apply the theme matching the current color scheme.
+
 ### Comments
 
 - All comments must be written in simple English
@@ -193,8 +208,8 @@ clang-tidy src/**/*.cc -- -std=c++17 -I.
 Currently implemented:
 - [x] Project structure
 - [x] GTK theme manager
+- [x] Icon theme manager
 - [x] D-Bus integration
-- [ ] Icon theme manager
 - [ ] Cursor theme manager
 - [ ] Qt theme manager
 - [ ] Mode manager

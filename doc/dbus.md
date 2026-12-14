@@ -16,6 +16,9 @@ prints a message and exits with code 0.
 | `GetInstalledGtkThemes` | `() -> as` | Return installed GTK theme names. |
 | `GetCurrentGtkTheme` | `() -> s` | Return the active GTK theme name. |
 | `SetGtkTheme` | `(ss) -> b` | Set light and dark GTK themes. The theme for the current color scheme is applied. |
+| `GetInstalledIconThemes` | `() -> as` | Return installed icon theme names. |
+| `GetCurrentIconTheme` | `() -> s` | Return the active icon theme name. |
+| `SetIconTheme` | `(ss) -> b` | Set light and dark icon themes. The theme for the current color scheme is applied. |
 
 ## Properties
 
@@ -24,6 +27,9 @@ prints a message and exits with code 0.
 | `CurrentGtkTheme` | `s` | read-only | Currently active GTK theme. |
 | `LightGtkTheme` | `s` | read-write | GTK theme configured for light mode. |
 | `DarkGtkTheme` | `s` | read-write | GTK theme configured for dark mode. |
+| `CurrentIconTheme` | `s` | read-only | Currently active icon theme. |
+| `LightIconTheme` | `s` | read-write | Icon theme configured for light mode. |
+| `DarkIconTheme` | `s` | read-write | Icon theme configured for dark mode. |
 
 ## Examples
 
@@ -42,4 +48,19 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user get-property org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager LightGtkTheme
+
+# List installed icon themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledIconThemes
+
+# Set light and dark icon themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetIconTheme ss "gxde" "gxde-dark"
+
+# Read the configured dark icon theme
+busctl --user get-property org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager DarkIconTheme
 ```

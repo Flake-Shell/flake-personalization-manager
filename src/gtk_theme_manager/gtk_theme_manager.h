@@ -25,6 +25,8 @@ namespace flake {
 namespace personalization {
 namespace manager {
 
+class ConfigManager;
+
 /**
  * @brief Manages GTK theme settings.
  *
@@ -33,14 +35,19 @@ namespace manager {
  */
 class GtkThemeManager {
  public:
-  GtkThemeManager();
-  ~GtkThemeManager();
+  /**
+   * @brief Constructs a GtkThemeManager instance.
+   * @param config Pointer to the configuration manager. Must outlive this
+   *               GtkThemeManager instance.
+   */
+  explicit GtkThemeManager(ConfigManager* config);
+  ~GtkThemeManager() = default;
 
   GtkThemeManager(const GtkThemeManager&) = delete;
   GtkThemeManager& operator=(const GtkThemeManager&) = delete;
 
   /**
-   * @brief Initializes the GTK theme manager.
+   * @brief Loads configured themes and applies the active theme.
    * @return true on success, false on failure.
    */
   bool Initialize();
@@ -93,8 +100,22 @@ class GtkThemeManager {
   std::string GetDarkModeTheme() const;
 
  private:
-  struct Impl;
-  Impl* impl_;
+  /**
+   * @brief Checks if the system is currently in dark mode.
+   * @return true if dark mode is active, false otherwise.
+   */
+  bool IsDarkMode() const;
+
+  /**
+   * @brief Applies the given GTK theme using gsettings.
+   * @param theme_name Theme name to apply.
+   * @return true on success, false on failure.
+   */
+  bool ApplyTheme(const std::string& theme_name) const;
+
+  ConfigManager* config_;
+  std::string light_mode_theme_;
+  std::string dark_mode_theme_;
 };
 
 }  // namespace manager

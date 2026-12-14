@@ -1,6 +1,8 @@
 # Flake Personalization Manager
-
 ## Introduction
+> **NOTE**: Your settings will be saved into a configuration file and the 
+> program will override your theme settings according to that configuration 
+> file when it is started.
 
 Flake Personalization Manager is the theme manager for Flake Shell. It starts
 as a singleton service and owns D-Bus interfaces to manage system appearance
@@ -24,7 +26,6 @@ The planned functionalities are:
 - Bazel 9.
 
 ## Dependencies
-
 - Bazel.
 - `sdbus-c++` (D-Bus C++ bindings).
 - `glib-2.0`, `gio-2.0`, and `gobject-2.0` development files.
@@ -51,17 +52,39 @@ clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
   -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include
 ```
 
+## Configuration
+
+Theme settings are saved in:
+
+- `$XDG_CONFIG_HOME/flake-personalization-manager/config.ini`
+- or `~/.config/flake-personalization-manager/config.ini` if
+  `XDG_CONFIG_HOME` is not set.
+
+Example configuration:
+
+```ini
+[gtk]
+light_theme=adw-gtk3
+dark_theme=adw-gtk3-dark
+
+[icon]
+light_theme=gxde
+dark_theme=gxde-dark
+```
+
+The program applies the configured theme for the current system color scheme
+when it starts.
+
 ## D-Bus Interface
 Please refer to [doc/dbus.md](./doc/dbus.md).
 
 ## Roadmap
-
 - GTK theme.
   - [x] Query installed GTK theme.
   - [x] Set GTK theme for light/dark mode.
 - Icon & cursors.
-  - [ ] Query installed icon theme.
-  - [ ] Set installed icon theme for light/dark mode.
+  - [x] Query installed icon theme.
+  - [x] Set installed icon theme for light/dark mode.
   - [ ] Query installed cursor theme.
   - [ ] Set installed cursor theme for light/dark mode.
 - Qt theming.
@@ -72,7 +95,6 @@ Please refer to [doc/dbus.md](./doc/dbus.md).
   - [ ] Setup light mode/dark mode CORN auto-toggling.
 
 ## COPYING
-
 The project is licensed under GNU GENERAL PUBLIC LICENSE Version 3, or (at
 your opinion) any later version of GPL. You may obtain a copy of the license
 [here](./COPYING).
