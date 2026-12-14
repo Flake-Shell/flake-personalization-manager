@@ -19,6 +19,9 @@ prints a message and exits with code 0.
 | `GetInstalledIconThemes` | `() -> as` | Return installed icon theme names. |
 | `GetCurrentIconTheme` | `() -> s` | Return the active icon theme name. |
 | `SetIconTheme` | `(ss) -> b` | Set light and dark icon themes. The theme for the current color scheme is applied. |
+| `GetInstalledCursorThemes` | `() -> as` | Return installed cursor theme names. |
+| `GetCurrentCursorTheme` | `() -> s` | Return the active cursor theme name. |
+| `SetCursorTheme` | `(ss) -> b` | Set light and dark cursor themes. The theme for the current color scheme is applied. |
 
 ## Properties
 
@@ -30,6 +33,9 @@ prints a message and exits with code 0.
 | `CurrentIconTheme` | `s` | read-only | Currently active icon theme. |
 | `LightIconTheme` | `s` | read-write | Icon theme configured for light mode. |
 | `DarkIconTheme` | `s` | read-write | Icon theme configured for dark mode. |
+| `CurrentCursorTheme` | `s` | read-only | Currently active cursor theme. |
+| `LightCursorTheme` | `s` | read-write | Cursor theme configured for light mode. |
+| `DarkCursorTheme` | `s` | read-write | Cursor theme configured for dark mode. |
 
 ## Examples
 
@@ -63,4 +69,19 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user get-property org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager DarkIconTheme
+
+# List installed cursor themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledCursorThemes
+
+# Set light and dark cursor themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetCursorTheme ss "Adwaita" "Breeze_Light"
+
+# Read the configured light cursor theme
+busctl --user get-property org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager LightCursorTheme
 ```

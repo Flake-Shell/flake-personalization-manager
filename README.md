@@ -53,7 +53,6 @@ clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
 ```
 
 ## Configuration
-
 Theme settings are saved in:
 
 - `$XDG_CONFIG_HOME/flake-personalization-manager/config.ini`
@@ -70,6 +69,10 @@ dark_theme=adw-gtk3-dark
 [icon]
 light_theme=gxde
 dark_theme=gxde-dark
+
+[cursor]
+light_theme=Adwaita
+dark_theme=Breeze_Light
 ```
 
 The program applies the configured theme for the current system color scheme
@@ -85,8 +88,8 @@ Please refer to [doc/dbus.md](./doc/dbus.md).
 - Icon & cursors.
   - [x] Query installed icon theme.
   - [x] Set installed icon theme for light/dark mode.
-  - [ ] Query installed cursor theme.
-  - [ ] Set installed cursor theme for light/dark mode.
+  - [x] Query installed cursor theme.
+  - [x] Set installed cursor theme for light/dark mode.
 - Qt theming.
   - [ ] Query installed Qt theme (QWidget + QtQuick).
   - [ ] Set installed Qt theme for light/dark mode.

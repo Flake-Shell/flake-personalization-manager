@@ -45,6 +45,10 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetCurrentIconTheme() -> s`: Return the active icon theme name.
 - `SetIconTheme(s light_theme, s dark_theme) -> b`: Set the icon themes for
   light and dark modes and apply the theme for the current color scheme.
+- `GetInstalledCursorThemes() -> as`: Return installed cursor theme names.
+- `GetCurrentCursorTheme() -> s`: Return the active cursor theme name.
+- `SetCursorTheme(s light_theme, s dark_theme) -> b`: Set the cursor themes
+  for light and dark modes and apply the theme for the current color scheme.
 
 ### Properties
 
@@ -54,6 +58,9 @@ The project follows a modular architecture where each theme manager is a separat
 - `CurrentIconTheme` (s, read-only): Currently active icon theme.
 - `LightIconTheme` (s, read-write): Icon theme configured for light mode.
 - `DarkIconTheme` (s, read-write): Icon theme configured for dark mode.
+- `CurrentCursorTheme` (s, read-only): Currently active cursor theme.
+- `LightCursorTheme` (s, read-write): Cursor theme configured for light mode.
+- `DarkCursorTheme` (s, read-write): Cursor theme configured for dark mode.
 
 ## Code Style Guidelines
 
@@ -209,8 +216,8 @@ Currently implemented:
 - [x] Project structure
 - [x] GTK theme manager
 - [x] Icon theme manager
+- [x] Cursor theme manager
 - [x] D-Bus integration
-- [ ] Cursor theme manager
 - [ ] Qt theme manager
 - [ ] Mode manager
 - [ ] Auto-toggling (CORN)

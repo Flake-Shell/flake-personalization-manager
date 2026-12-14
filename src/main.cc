@@ -19,6 +19,7 @@
 #include <memory>
 
 #include "src/config_manager/config_manager.h"
+#include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/dbus_manager/dbus_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
@@ -43,36 +44,20 @@ int Main(int argc, char* argv[]) {
 
   std::cout << "Flake Personalization Manager starting...\n";
 
-  // Load persistent configuration.
+  // Construct configuration and theme managers without side effects yet.
   auto config = std::make_unique<
       flake::personalization::manager::ConfigManager>();
-  if (!config->Load()) {
-    std::cerr << "Failed to load configuration\n";
-    return 1;
-  }
-
-  // Initialize GTK theme manager.
   auto gtk_manager = std::make_unique<
       flake::personalization::manager::GtkThemeManager>(config.get());
-  if (!gtk_manager->Initialize()) {
-    std::cerr << "Failed to initialize GTK theme manager\n";
-    return 1;
-  }
-  std::cout << "GTK theme manager initialized\n";
-
-  // Initialize icon theme manager.
   auto icon_manager = std::make_unique<
       flake::personalization::manager::IconThemeManager>(config.get());
-  if (!icon_manager->Initialize()) {
-    std::cerr << "Failed to initialize icon theme manager\n";
-    return 1;
-  }
-  std::cout << "Icon theme manager initialized\n";
+  auto cursor_manager = std::make_unique<
+      flake::personalization::manager::CursorThemeManager>(config.get());
 
-  // Initialize D-Bus manager.
+  // Initialize D-Bus manager to ensure single instance before applying themes.
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(
-          gtk_manager.get(), icon_manager.get());
+          gtk_manager.get(), icon_manager.get(), cursor_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
       std::cout << "Another instance is already running. Exiting.\n";
@@ -83,7 +68,34 @@ int Main(int argc, char* argv[]) {
   }
   std::cout << "D-Bus manager initialized\n";
 
-  // TODO(CharOfString): Initialize other theme managers (cursor, Qt).
+  // Load persistent configuration.
+  if (!config->Load()) {
+    std::cerr << "Failed to load configuration\n";
+    return 1;
+  }
+
+  // Initialize GTK theme manager.
+  if (!gtk_manager->Initialize()) {
+    std::cerr << "Failed to initialize GTK theme manager\n";
+    return 1;
+  }
+  std::cout << "GTK theme manager initialized\n";
+
+  // Initialize icon theme manager.
+  if (!icon_manager->Initialize()) {
+    std::cerr << "Failed to initialize icon theme manager\n";
+    return 1;
+  }
+  std::cout << "Icon theme manager initialized\n";
+
+  // Initialize cursor theme manager.
+  if (!cursor_manager->Initialize()) {
+    std::cerr << "Failed to initialize cursor theme manager\n";
+    return 1;
+  }
+  std::cout << "Cursor theme manager initialized\n";
+
+  // TODO(CharOfString): Initialize other theme managers (Qt).
 
   // Run the main event loop.
   dbus_manager->Run();

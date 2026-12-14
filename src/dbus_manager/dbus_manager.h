@@ -32,6 +32,7 @@ namespace flake {
 namespace personalization {
 namespace manager {
 
+class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
 
@@ -50,9 +51,12 @@ class DBusManager {
    *                    Must outlive this DBusManager instance.
    * @param icon_manager Pointer to the icon theme manager to delegate to.
    *                     Must outlive this DBusManager instance.
+   * @param cursor_manager Pointer to the cursor theme manager to delegate to.
+   *                       Must outlive this DBusManager instance.
    */
   explicit DBusManager(GtkThemeManager* gtk_manager,
-                       IconThemeManager* icon_manager);
+                       IconThemeManager* icon_manager,
+                       CursorThemeManager* cursor_manager);
 
   /**
    * @brief Destroys the DBusManager instance.
@@ -125,12 +129,26 @@ class DBusManager {
    */
   std::string GetCurrentIconTheme();
 
-  GtkThemeManager* gtk_theme_manager_;
-  IconThemeManager* icon_theme_manager_;
+  /**
+   * @brief Gets list of installed cursor themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledCursorThemes();
+
+  /**
+   * @brief Gets the current cursor theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentCursorTheme();
+
+  GtkThemeManager* gtk_manager_;
+  IconThemeManager* icon_manager_;
+  CursorThemeManager* cursor_manager_;
   std::unique_ptr<sdbus::IConnection> connection_;
   std::unique_ptr<sdbus::IObject> adaptor_;
   std::atomic<bool> running_{false};
   bool already_running_ = false;
+  bool event_loop_started_ = false;
 };
 
 }  // namespace manager

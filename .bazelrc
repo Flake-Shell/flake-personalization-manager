@@ -13,8 +13,5 @@ build --copt=-fPIC
 # Add project root to include path
 build --copt=-I.
 
-# Disable sandboxing for system library access
-build --spawn_strategy=local
-
 # Test output settings
 test --test_output=errors

@@ -26,6 +26,7 @@
 #include <thread>
 #include <vector>
 
+#include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
 
@@ -49,9 +50,10 @@ const sdbus::ObjectPath& GetDBusObjectPath() {
 constexpr char DBusInterface[] = "org.flake.PersonalizationManager";
 }  // namespace
 
-DBusManager::DBusManager(GtkThemeManager* gtk_manager,
-                         IconThemeManager* icon_manager)
-    : gtk_theme_manager_(gtk_manager), icon_theme_manager_(icon_manager) {}
+DBusManager::DBusManager(GtkThemeManager* gtk,
+                         IconThemeManager* icon,
+                         CursorThemeManager* cursor)
+    : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor) {}
 
 DBusManager::~DBusManager() {
   Stop();
@@ -64,7 +66,6 @@ bool DBusManager::Initialize() {
 
     RegisterVTable();
 
-    connection_->enterEventLoopAsync();
     return true;
   } catch (const sdbus::Error& e) {
     if (e.getName() == "org.freedesktop.DBus.Error.FileExists") {
@@ -83,6 +84,10 @@ bool DBusManager::IsAlreadyRunning() const { return already_running_; }
 
 void DBusManager::Run() {
   running_ = true;
+  if (connection_) {
+    connection_->enterEventLoopAsync();
+    event_loop_started_ = true;
+  }
   while (running_) {
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
   }
@@ -90,8 +95,9 @@ void DBusManager::Run() {
 
 void DBusManager::Stop() {
   running_ = false;
-  if (connection_) {
+  if (connection_ && event_loop_started_) {
     connection_->leaveEventLoop();
+    event_loop_started_ = false;
   }
 }
 
@@ -106,7 +112,7 @@ void DBusManager::RegisterVTable() {
       sdbus::registerMethod("SetGtkTheme")
           .implementedAs([this](const std::string& light_theme,
                                 const std::string& dark_theme) {
-            return gtk_theme_manager_->SetThemes(light_theme, dark_theme);
+            return gtk_manager_->SetThemes(light_theme, dark_theme);
           })
           .withInputParamNames("light_theme", "dark_theme")
           .withOutputParamNames("success"),
@@ -114,17 +120,17 @@ void DBusManager::RegisterVTable() {
           .withGetter([this] { return GetCurrentGtkTheme(); }),
       sdbus::registerProperty("LightGtkTheme")
           .withGetter([this] {
-            return gtk_theme_manager_->GetLightModeTheme();
+            return gtk_manager_->GetLightModeTheme();
           })
           .withSetter([this](const std::string& theme) {
-            gtk_theme_manager_->SetLightModeTheme(theme);
+            gtk_manager_->SetLightModeTheme(theme);
           }),
       sdbus::registerProperty("DarkGtkTheme")
           .withGetter([this] {
-            return gtk_theme_manager_->GetDarkModeTheme();
+            return gtk_manager_->GetDarkModeTheme();
           })
           .withSetter([this](const std::string& theme) {
-            gtk_theme_manager_->SetDarkModeTheme(theme);
+            gtk_manager_->SetDarkModeTheme(theme);
           }),
       sdbus::registerMethod("GetInstalledIconThemes")
           .implementedAs([this] { return GetInstalledIconThemes(); })
@@ -135,7 +141,7 @@ void DBusManager::RegisterVTable() {
       sdbus::registerMethod("SetIconTheme")
           .implementedAs([this](const std::string& light_theme,
                                 const std::string& dark_theme) {
-            return icon_theme_manager_->SetThemes(light_theme, dark_theme);
+            return icon_manager_->SetThemes(light_theme, dark_theme);
           })
           .withInputParamNames("light_theme", "dark_theme")
           .withOutputParamNames("success"),
@@ -143,35 +149,72 @@ void DBusManager::RegisterVTable() {
           .withGetter([this] { return GetCurrentIconTheme(); }),
       sdbus::registerProperty("LightIconTheme")
           .withGetter([this] {
-            return icon_theme_manager_->GetLightModeTheme();
+            return icon_manager_->GetLightModeTheme();
           })
           .withSetter([this](const std::string& theme) {
-            icon_theme_manager_->SetLightModeTheme(theme);
+            icon_manager_->SetLightModeTheme(theme);
           }),
       sdbus::registerProperty("DarkIconTheme")
           .withGetter([this] {
-            return icon_theme_manager_->GetDarkModeTheme();
+            return icon_manager_->GetDarkModeTheme();
           })
           .withSetter([this](const std::string& theme) {
-            icon_theme_manager_->SetDarkModeTheme(theme);
+            icon_manager_->SetDarkModeTheme(theme);
+          }),
+      sdbus::registerMethod("GetInstalledCursorThemes")
+          .implementedAs([this] { return GetInstalledCursorThemes(); })
+          .withOutputParamNames("themes"),
+      sdbus::registerMethod("GetCurrentCursorTheme")
+          .implementedAs([this] { return GetCurrentCursorTheme(); })
+          .withOutputParamNames("theme"),
+      sdbus::registerMethod("SetCursorTheme")
+          .implementedAs([this](const std::string& light_theme,
+                                const std::string& dark_theme) {
+            return cursor_manager_->SetThemes(light_theme, dark_theme);
+          })
+          .withInputParamNames("light_theme", "dark_theme")
+          .withOutputParamNames("success"),
+      sdbus::registerProperty("CurrentCursorTheme")
+          .withGetter([this] { return GetCurrentCursorTheme(); }),
+      sdbus::registerProperty("LightCursorTheme")
+          .withGetter([this] {
+            return cursor_manager_->GetLightModeTheme();
+          })
+          .withSetter([this](const std::string& theme) {
+            cursor_manager_->SetLightModeTheme(theme);
+          }),
+      sdbus::registerProperty("DarkCursorTheme")
+          .withGetter([this] {
+            return cursor_manager_->GetDarkModeTheme();
+          })
+          .withSetter([this](const std::string& theme) {
+            cursor_manager_->SetDarkModeTheme(theme);
           }),
   }).forInterface(DBusInterface);
 }
 
 std::vector<std::string> DBusManager::GetInstalledGtkThemes() {
-  return gtk_theme_manager_->GetInstalledThemes();
+  return gtk_manager_->GetInstalledThemes();
 }
 
 std::string DBusManager::GetCurrentGtkTheme() {
-  return gtk_theme_manager_->GetCurrentTheme();
+  return gtk_manager_->GetCurrentTheme();
 }
 
 std::vector<std::string> DBusManager::GetInstalledIconThemes() {
-  return icon_theme_manager_->GetInstalledThemes();
+  return icon_manager_->GetInstalledThemes();
 }
 
 std::string DBusManager::GetCurrentIconTheme() {
-  return icon_theme_manager_->GetCurrentTheme();
+  return icon_manager_->GetCurrentTheme();
+}
+
+std::vector<std::string> DBusManager::GetInstalledCursorThemes() {
+  return cursor_manager_->GetInstalledThemes();
+}
+
+std::string DBusManager::GetCurrentCursorTheme() {
+  return cursor_manager_->GetCurrentTheme();
 }
 
 }  // namespace manager

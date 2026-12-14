@@ -1,0 +1,14 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "cursor_theme_manager",
+    srcs = ["cursor_theme_manager.cc"],
+    hdrs = ["cursor_theme_manager.h"],
+    deps = [
+        "//src/config_manager",
+        "@glib//:glib",
+        "@glib//:gio",
+    ],
+)
