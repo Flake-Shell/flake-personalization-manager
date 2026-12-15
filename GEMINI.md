@@ -66,6 +66,9 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetDarkTime() -> i`: Return the dark mode start time in `HHMM` format.
 - `SetAutoToggleSchedule(i light_time, i dark_time) -> b`: Set the auto-toggle
   schedule in integer 24-hour `HHMM` format.
+- `SetWallpaper(s image_path) -> b`: Extract a seed color from an image,
+  store it, and emit `SeedChanged` if the seed changes.
+- `GetSeedColor() -> s`: Return the stored seed color as `#RRGGBB`.
 
 ### Properties
 
@@ -88,6 +91,12 @@ The project follows a modular architecture where each theme manager is a separat
 - `AutoToggleEnabled` (b, read-write): Whether auto-toggling is enabled.
 - `LightTime` (i, read-only): Configured light mode start time in `HHMM` format.
 - `DarkTime` (i, read-only): Configured dark mode start time in `HHMM` format.
+- `SeedColor` (s, read-only): Stored seed color as `#RRGGBB`.
+
+### Signals
+
+- `SeedChanged(s seed_color)`: Emitted when `SetWallpaper` changes the stored
+  seed color.
 
 ## Code Style Guidelines
 
@@ -261,6 +270,7 @@ Currently implemented:
 - [x] Cursor theme manager
 - [x] Qt theme manager
 - [x] Mode manager
+- [x] Material color manager
 - [x] Auto-toggling (CORN)
 - [x] D-Bus integration
 

@@ -98,7 +98,14 @@ mode=light
 auto_toggle=false
 light_time=700
 dark_time=1900
+
+[material_color]
+seed_color=#2196F3
 ```
+
+Passing a wallpaper image path to the `SetWallpaper` D-Bus method computes a
+seed color with Material Color Utilities, stores it in `[material_color]`, and
+emits `SeedChanged` when the seed changes.
 
 The program applies the configured theme for the current system color scheme
 when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,

@@ -30,6 +30,7 @@
 
 #include "lib/material-color-utilities/cpp/quantize/celebi.h"
 #include "lib/material-color-utilities/cpp/score/score.h"
+#include "src/config_manager/config_manager.h"
 
 namespace flake {
 namespace personalization {
@@ -38,6 +39,9 @@ namespace manager {
 namespace {
 constexpr int KMaxImageSize = 128;
 constexpr uint16_t KMaxColors = 128;
+constexpr char KDefaultSeedColor[] = "#2196F3";
+constexpr char KConfigGroup[] = "material_color";
+constexpr char KSeedColorKey[] = "seed_color";
 
 // Formats an ARGB color as an uppercase "#RRGGBB" string.
 std::string FormatHexColor(material_color_utilities::Argb argb) {
@@ -46,20 +50,19 @@ std::string FormatHexColor(material_color_utilities::Argb argb) {
          << std::setfill('0') << (argb & 0xFFFFFFU);
   return stream.str();
 }
-}  // namespace
 
-std::string MaterialColorManager::GetSeedColorFromImage(
-    std::string image_path) {
-  std::string default_fallback = "#2196F3";
+// Extracts a seed color from an image file. Returns false on failure.
+bool TryGetSeedColorFromImage(const std::string& image_path,
+                              std::string* seed_color) {
   if (image_path.empty()) {
     ABSL_LOG(ERROR) << "Image path is empty";
-    return default_fallback;
+    return false;
   }
 
   QImage image(QString::fromStdString(image_path));
   if (image.isNull()) {
     ABSL_LOG(ERROR) << "Failed to load image: " << image_path;
-    return default_fallback;
+    return false;
   }
 
   image = image.convertToFormat(QImage::Format_ARGB32);
@@ -83,7 +86,7 @@ std::string MaterialColorManager::GetSeedColorFromImage(
 
   if (pixels.empty()) {
     ABSL_LOG(ERROR) << "Image contains no visible pixels: " << image_path;
-    return default_fallback;
+    return false;
   }
 
   material_color_utilities::QuantizerResult result =
@@ -95,9 +98,47 @@ std::string MaterialColorManager::GetSeedColorFromImage(
                                                   options);
   if (ranked.empty()) {
     ABSL_LOG(ERROR) << "Failed to rank colors for image: " << image_path;
-    return default_fallback;
+    return false;
   }
-  return FormatHexColor(ranked.front());
+  *seed_color = FormatHexColor(ranked.front());
+  return true;
+}
+}  // namespace
+
+MaterialColorManager::MaterialColorManager(ConfigManager* config)
+    : config_(config) {}
+
+bool MaterialColorManager::Initialize() {
+  if (config_ == nullptr) {
+    return false;
+  }
+  seed_color_ = config_->GetString(KConfigGroup, KSeedColorKey, "");
+  return true;
+}
+
+std::string MaterialColorManager::GetSeedColorFromImage(
+    std::string image_path) {
+  std::string seed_color;
+  if (!TryGetSeedColorFromImage(image_path, &seed_color)) {
+    return KDefaultSeedColor;
+  }
+  return seed_color;
+}
+
+bool MaterialColorManager::SetSeedFromImage(std::string image_path) {
+  std::string seed_color;
+  if (!TryGetSeedColorFromImage(image_path, &seed_color)) {
+    return false;
+  }
+  seed_color_ = seed_color;
+  if (config_ != nullptr) {
+    return config_->SetString(KConfigGroup, KSeedColorKey, seed_color_);
+  }
+  return true;
+}
+
+std::string MaterialColorManager::GetSeedColor() const {
+  return seed_color_;
 }
 
 }  // namespace manager

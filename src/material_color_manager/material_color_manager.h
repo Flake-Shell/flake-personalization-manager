@@ -25,6 +25,8 @@ namespace flake {
 namespace personalization {
 namespace manager {
 
+class ConfigManager;
+
 /**
  * @brief Material Design color scheme variants.
  */
@@ -47,8 +49,9 @@ class MaterialColorManager {
  public:
   /**
    * @brief Constructs a MaterialColorManager instance.
+   * @param config Pointer to the configuration manager. May be null in tests.
    */
-  explicit MaterialColorManager() = default;
+  explicit MaterialColorManager(ConfigManager* config = nullptr);
 
   /**
    * @brief Destroys the MaterialColorManager instance.
@@ -56,12 +59,35 @@ class MaterialColorManager {
   virtual ~MaterialColorManager() = default;
 
   /**
+   * @brief Loads the stored seed color from configuration.
+   * @return true on success, false on failure.
+   */
+  bool Initialize();
+
+  /**
    * @brief Generates a seed color from an image.
    * @param image_path Path to the image file.
-   * @return Seed color as an uppercase "#RRGGBB" string, or an empty string
-   *         on failure.
+   * @return Seed color as an uppercase "#RRGGBB" string, or "#2196F3" as
+   *         fallback on failure.
    */
   std::string GetSeedColorFromImage(std::string image_path);
+
+  /**
+   * @brief Generates and stores a seed color from an image.
+   * @param image_path Path to the image file.
+   * @return true on success, false on failure.
+   */
+  bool SetSeedFromImage(std::string image_path);
+
+  /**
+   * @brief Returns the stored seed color.
+   * @return Stored seed color as "#RRGGBB", or an empty string if unset.
+   */
+  std::string GetSeedColor() const;
+
+ private:
+  ConfigManager* config_;
+  std::string seed_color_;
 };
 
 }  // namespace manager

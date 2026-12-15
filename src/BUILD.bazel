@@ -11,6 +11,7 @@ cc_binary(
         "//src/dbus_manager",
         "//src/gtk_theme_manager",
         "//src/icon_theme_manager",
+        "//src/material_color_manager",
         "//src/mode_manager",
         "//src/qt_theme_manager",
         "@abseil-cpp//absl/log:absl_log",

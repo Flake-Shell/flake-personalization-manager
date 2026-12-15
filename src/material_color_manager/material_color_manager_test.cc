@@ -21,15 +21,49 @@
 #include <gtest/gtest.h>
 #include <unistd.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 
+#include "src/config_manager/config_manager.h"
 #include "src/material_color_manager/material_color_manager.h"
 
 namespace flake {
 namespace personalization {
 namespace manager {
 namespace {
+
+/**
+ * @brief Test fixture for MaterialColorManager tests.
+ */
+class MaterialColorManagerTest : public ::testing::Test {
+ protected:
+  void SetUp() override {
+    const char* current = std::getenv("XDG_CONFIG_HOME");
+    if (current != nullptr) {
+      original_xdg_config_home_ = current;
+      had_xdg_config_home_ = true;
+    }
+    temp_dir_ = std::filesystem::temp_directory_path() /
+                ("flake_material_color_test_" + std::to_string(getpid()));
+    std::filesystem::remove_all(temp_dir_);
+    setenv("XDG_CONFIG_HOME", temp_dir_.c_str(), 1);
+  }
+
+  void TearDown() override {
+    if (had_xdg_config_home_) {
+      setenv("XDG_CONFIG_HOME", original_xdg_config_home_.c_str(), 1);
+    } else {
+      unsetenv("XDG_CONFIG_HOME");
+    }
+    std::filesystem::remove_all(temp_dir_);
+  }
+
+ private:
+  std::filesystem::path temp_dir_;
+  std::string original_xdg_config_home_;
+  bool had_xdg_config_home_ = false;
+};
 
 std::string MakeTempImagePath(const std::string& name) {
   std::filesystem::path path =
@@ -38,7 +72,7 @@ std::string MakeTempImagePath(const std::string& name) {
   return path.string();
 }
 
-TEST(MaterialColorManagerTest, ExtractsSeedColorFromSolidImage) {  // NOLINT
+TEST_F(MaterialColorManagerTest, ExtractsSeedColorFromSolidImage) {  // NOLINT
   std::string path = MakeTempImagePath("solid.png");
   QImage image(32, 32, QImage::Format_ARGB32);
   image.fill(QColor(0x33, 0x66, 0x99));
@@ -49,7 +83,7 @@ TEST(MaterialColorManagerTest, ExtractsSeedColorFromSolidImage) {  // NOLINT
   std::filesystem::remove(path);
 }
 
-TEST(MaterialColorManagerTest, ExtractsDominantColorFromImage) {  // NOLINT
+TEST_F(MaterialColorManagerTest, ExtractsDominantColorFromImage) {  // NOLINT
   std::string path = MakeTempImagePath("dominant.png");
   QImage image(32, 32, QImage::Format_ARGB32);
   image.fill(QColor(0x80, 0x80, 0x80));
@@ -65,14 +99,45 @@ TEST(MaterialColorManagerTest, ExtractsDominantColorFromImage) {  // NOLINT
   std::filesystem::remove(path);
 }
 
-TEST(MaterialColorManagerTest, ReturnsEmptyForMissingImage) {  // NOLINT
+TEST_F(MaterialColorManagerTest, ReturnsFallbackForMissingImage) {  // NOLINT
   MaterialColorManager manager;
-  EXPECT_EQ(manager.GetSeedColorFromImage("/nonexistent/flake-image.png"), "");
+  EXPECT_EQ(manager.GetSeedColorFromImage("/nonexistent/flake-image.png"),
+            "#2196F3");
 }
 
-TEST(MaterialColorManagerTest, ReturnsEmptyForEmptyPath) {  // NOLINT
+TEST_F(MaterialColorManagerTest, ReturnsFallbackForEmptyPath) {  // NOLINT
   MaterialColorManager manager;
-  EXPECT_EQ(manager.GetSeedColorFromImage(""), "");
+  EXPECT_EQ(manager.GetSeedColorFromImage(""), "#2196F3");
+}
+
+TEST_F(MaterialColorManagerTest, SetSeedFromImagePersistsSeed) {  // NOLINT
+  std::string path = MakeTempImagePath("persist.png");
+  QImage image(32, 32, QImage::Format_ARGB32);
+  image.fill(QColor(0x33, 0x66, 0x99));
+  ASSERT_TRUE(image.save(QString::fromStdString(path), "PNG"));
+
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_TRUE(manager.SetSeedFromImage(path));
+  EXPECT_EQ(manager.GetSeedColor(), "#336699");
+
+  ConfigManager reloaded_config;
+  ASSERT_TRUE(reloaded_config.Load());
+  MaterialColorManager reloaded(&reloaded_config);
+  ASSERT_TRUE(reloaded.Initialize());
+  EXPECT_EQ(reloaded.GetSeedColor(), "#336699");
+  std::filesystem::remove(path);
+}
+
+TEST_F(MaterialColorManagerTest, SetSeedFromImageFailsForMissingImage) {  // NOLINT
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_FALSE(manager.SetSeedFromImage("/nonexistent/flake-image.png"));
+  EXPECT_EQ(manager.GetSeedColor(), "");
 }
 
 }  // namespace

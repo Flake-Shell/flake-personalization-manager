@@ -35,6 +35,8 @@ prints a message and exits with code 0.
 | `GetLightTime` | `() -> i` | Return the light mode start time in `HHMM` 24-hour format. |
 | `GetDarkTime` | `() -> i` | Return the dark mode start time in `HHMM` 24-hour format. |
 | `SetAutoToggleSchedule` | `(ii) -> b` | Set the light and dark mode start times in `HHMM` 24-hour format. |
+| `SetWallpaper` | `(s) -> b` | Extract a seed color from a wallpaper image and store it. Emits `SeedChanged` if the seed changes. |
+| `GetSeedColor` | `() -> s` | Return the stored seed color as `#RRGGBB`. |
 
 ## Properties
 
@@ -59,6 +61,13 @@ prints a message and exits with code 0.
 | `AutoToggleEnabled` | `b` | read-write | Whether automatic toggling is enabled. |
 | `LightTime` | `i` | read-only | Configured light mode start time in `HHMM` format. |
 | `DarkTime` | `i` | read-only | Configured dark mode start time in `HHMM` format. |
+| `SeedColor` | `s` | read-only | Stored seed color as `#RRGGBB`. |
+
+## Signals
+
+| Signal | Signature | Description |
+| --- | --- | --- |
+| `SeedChanged` | `(s)` | Emitted with the new seed color when `SetWallpaper` changes the stored seed. |
 
 ## Auto-toggling
 
@@ -145,4 +154,14 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user call org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager SetAutoToggleEnabled b true
+
+# Compute and store a seed color from a wallpaper image
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetWallpaper s "/path/to/wallpaper.jpg"
+
+# Read the stored seed color
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetSeedColor
 ```

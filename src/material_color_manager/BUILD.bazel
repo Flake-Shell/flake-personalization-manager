@@ -8,6 +8,7 @@ cc_library(
     hdrs = ["material_color_manager.h"],
     deps = [
         "//lib/material-color-utilities:material_color_utilities",
+        "//src/config_manager",
         "@abseil-cpp//absl/log:absl_log",
         "@qt6//:widgets",
     ],
@@ -18,6 +19,7 @@ cc_test(
     srcs = ["material_color_manager_test.cc"],
     deps = [
         ":material_color_manager",
+        "//src/config_manager",
         "@googletest//:gtest",
         "@googletest//:gtest_main",
         "@qt6//:widgets",

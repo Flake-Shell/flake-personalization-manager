@@ -26,6 +26,7 @@
 #include "src/dbus_manager/dbus_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/material_color_manager/material_color_manager.h"
 #include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
 
@@ -66,12 +67,15 @@ int Main(int argc, char* argv[]) {
       flake::personalization::manager::ModeManager>(
           config.get(), gtk_manager.get(), icon_manager.get(),
           cursor_manager.get(), qt_manager.get());
+  auto material_color_manager = std::make_unique<
+      flake::personalization::manager::MaterialColorManager>(config.get());
 
   // Initialize D-Bus manager to ensure single instance before applying themes.
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(
           gtk_manager.get(), icon_manager.get(), cursor_manager.get(),
-          qt_manager.get(), mode_manager.get());
+          qt_manager.get(), mode_manager.get(),
+          material_color_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
       ABSL_LOG(INFO) << "Another instance is already running. Exiting.";
@@ -87,6 +91,13 @@ int Main(int argc, char* argv[]) {
     ABSL_LOG(ERROR) << "Failed to load configuration";
     return 1;
   }
+
+  // Initialize Material color manager.
+  if (!material_color_manager->Initialize()) {
+    ABSL_LOG(ERROR) << "Failed to initialize Material color manager";
+    return 1;
+  }
+  ABSL_LOG(INFO) << "Material color manager initialized";
 
   // Initialize mode manager before theme managers apply their themes.
   if (!mode_manager->Initialize()) {

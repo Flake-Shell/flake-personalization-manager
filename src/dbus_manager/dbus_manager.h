@@ -35,6 +35,7 @@ namespace manager {
 class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
+class MaterialColorManager;
 class ModeManager;
 class QtThemeManager;
 
@@ -59,12 +60,16 @@ class DBusManager {
    *                   Must outlive this DBusManager instance.
    * @param mode_manager Pointer to the mode manager to delegate to.
    *                     Must outlive this DBusManager instance.
+   * @param material_color_manager Pointer to the Material color manager to
+   *                               delegate to. Must outlive this DBusManager
+   *                               instance.
    */
   explicit DBusManager(GtkThemeManager* gtk_manager,
                        IconThemeManager* icon_manager,
                        CursorThemeManager* cursor_manager,
                        QtThemeManager* qt_manager,
-                       ModeManager* mode_manager);
+                       ModeManager* mode_manager,
+                       MaterialColorManager* material_color_manager);
 
   /**
    * @brief Destroys the DBusManager instance.
@@ -219,11 +224,25 @@ class DBusManager {
    */
   bool SetAutoToggleSchedule(int light_time, int dark_time);
 
+  /**
+   * @brief Sets a wallpaper image and stores the generated seed color.
+   * @param image_path Path to the wallpaper image.
+   * @return true on success, false on failure.
+   */
+  bool SetWallpaper(const std::string& image_path);
+
+  /**
+   * @brief Gets the stored seed color.
+   * @return Seed color as "#RRGGBB", or an empty string if unset.
+   */
+  std::string GetSeedColor();
+
   GtkThemeManager* gtk_manager_;
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
   QtThemeManager* qt_manager_;
   ModeManager* mode_manager_;
+  MaterialColorManager* material_color_manager_;
   std::unique_ptr<sdbus::IConnection> connection_;
   std::unique_ptr<sdbus::IObject> adaptor_;
   std::atomic<bool> running_{false};

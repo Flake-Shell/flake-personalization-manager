@@ -30,6 +30,7 @@
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/material_color_manager/material_color_manager.h"
 #include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
 
@@ -56,9 +57,10 @@ constexpr char DBusInterface[] = "org.flake.PersonalizationManager";
 DBusManager::DBusManager(GtkThemeManager* gtk,
                          IconThemeManager* icon,
                          CursorThemeManager* cursor, QtThemeManager* qt,
-                         ModeManager* mode)
+                         ModeManager* mode, MaterialColorManager* material)
     : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor),
-      qt_manager_(qt), mode_manager_(mode) {}  // NOLINT
+      qt_manager_(qt), mode_manager_(mode),
+      material_color_manager_(material) {}  // NOLINT
 
 DBusManager::~DBusManager() {
   Stop();
@@ -285,6 +287,19 @@ void DBusManager::RegisterVTable() {
           .withGetter([this] { return GetLightTime(); }),
       sdbus::registerProperty("DarkTime")
           .withGetter([this] { return GetDarkTime(); }),
+      sdbus::registerMethod("SetWallpaper")
+          .implementedAs([this](const std::string& image_path) {
+            return SetWallpaper(image_path);
+          })
+          .withInputParamNames("image_path")
+          .withOutputParamNames("success"),
+      sdbus::registerMethod("GetSeedColor")
+          .implementedAs([this] { return GetSeedColor(); })
+          .withOutputParamNames("seed_color"),
+      sdbus::registerProperty("SeedColor")
+          .withGetter([this] { return GetSeedColor(); }),
+      sdbus::registerSignal("SeedChanged")
+          .withParameters<std::string>("seed_color"),
   }).forInterface(DBusInterface);
 }
 
@@ -352,6 +367,24 @@ int DBusManager::GetDarkTime() {
 
 bool DBusManager::SetAutoToggleSchedule(int light_time, int dark_time) {
   return mode_manager_->SetAutoToggleSchedule(light_time, dark_time);
+}
+
+bool DBusManager::SetWallpaper(const std::string& image_path) {
+  std::string previous_seed = material_color_manager_->GetSeedColor();
+  if (!material_color_manager_->SetSeedFromImage(image_path)) {
+    return false;
+  }
+  std::string seed_color = material_color_manager_->GetSeedColor();
+  if (seed_color != previous_seed) {
+    adaptor_->emitSignal("SeedChanged")
+        .onInterface(DBusInterface)
+        .withArguments(seed_color);
+  }
+  return true;
+}
+
+std::string DBusManager::GetSeedColor() {
+  return material_color_manager_->GetSeedColor();
 }
 
 }  // namespace manager
