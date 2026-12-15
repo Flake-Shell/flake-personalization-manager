@@ -134,6 +134,9 @@ int Main(int argc, char* argv[]) {
   }
   ABSL_LOG(INFO) << "Qt theme manager initialized";
 
+  // Sync Material Shell colors with flake-wm if it is already running.
+  dbus_manager->SyncMaterialColorToFlakeWm();
+
   // Run the main event loop.
   dbus_manager->Run();
 

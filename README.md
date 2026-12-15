@@ -138,6 +138,13 @@ emits `SeedChanged` when the seed changes. The color scheme variant can be set
 with `SetVariant`; valid variants are `tonal-spot`, `content`, `expressive`,
 `fidelity`, `fruit-salad`, `monochrome`, `neutral`, `vibrant`, and `rainbow`.
 
+When the seed color or variant changes, the service also synchronizes the
+Material Shell palette in flake-wm through its `SetTheme` D-Bus method
+(`cc.charofstring.FlakeWM.MaterialTheme`), preserving flake-wm's current mode.
+Seed-only updates preserve flake-wm's current variant, and variant-only
+updates preserve flake-wm's current seed. At startup both saved seed and
+variant are sent to flake-wm once.
+
 The program applies the configured theme for the current system color scheme
 when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,
 `qt5ct/qt5ct.conf`, `QtProject/qtquickcontrols2.conf`, and

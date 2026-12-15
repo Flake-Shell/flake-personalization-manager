@@ -1,0 +1,13 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "flake_wm_theme_sync",
+    srcs = ["flake_wm_theme_sync.cc"],
+    hdrs = ["flake_wm_theme_sync.h"],
+    deps = [
+        "//third_party:sdbus-cpp",
+        "@abseil-cpp//absl/log:absl_log",
+    ],
+)

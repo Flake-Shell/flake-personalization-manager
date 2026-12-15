@@ -112,6 +112,11 @@ class DBusManager {
    */
   void Stop();
 
+  /**
+   * @brief Synchronizes the Material Shell palette with flake-wm.
+   */
+  void SyncMaterialColorToFlakeWm();
+
  private:
   /**
    * @brief Registers the D-Bus vtable with methods and properties.

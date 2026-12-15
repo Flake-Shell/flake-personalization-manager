@@ -28,6 +28,7 @@ The project follows a modular architecture where each theme manager is a separat
 - **CursorThemeManager**: Manages cursor theme settings
 - **QtThemeManager**: Manages Qt theme settings (QWidget + QtQuick)
 - **MaterialColorManager**: Generates Material Design colors and seeds from images
+- **FlakeWmThemeSync**: Pushes seed color and variant to flake-wm Material Shell
 - **ModeManager**: Handles light/dark mode switching and cron auto-toggling
 
 ## D-Bus Interface

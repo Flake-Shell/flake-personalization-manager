@@ -28,6 +28,7 @@
 #include "absl/log/absl_log.h"
 
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
+#include "src/flake_wm_theme_sync/flake_wm_theme_sync.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
 #include "src/material_color_manager/material_color_manager.h"
@@ -409,6 +410,8 @@ bool DBusManager::SetWallpaper(const std::string& image_path) {
     std::vector<sdbus::PropertyName> changed_properties;
     changed_properties.emplace_back("SeedColor");
     adaptor_->emitPropertiesChangedSignal(DBusInterface, changed_properties);
+    FlakeWmThemeSync sync;
+    sync.SyncSeed(seed_color);
   }
   return true;
 }
@@ -430,12 +433,20 @@ bool DBusManager::SetVariant(const std::string& variant) {
     std::vector<sdbus::PropertyName> changed_properties;
     changed_properties.emplace_back("Variant");
     adaptor_->emitPropertiesChangedSignal(DBusInterface, changed_properties);
+    FlakeWmThemeSync sync;
+    sync.SyncVariant(current_variant);
   }
   return true;
 }
 
 std::string DBusManager::GetVariant() {
   return material_color_manager_->GetVariant();
+}
+
+void DBusManager::SyncMaterialColorToFlakeWm() {
+  FlakeWmThemeSync sync;
+  sync.SyncAll(material_color_manager_->GetSeedColor(),
+               material_color_manager_->GetVariant());
 }
 
 }  // namespace manager

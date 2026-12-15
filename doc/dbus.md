@@ -92,6 +92,13 @@ that start before the service should:
 When the service starts, it emits `PropertiesChanged` for `SeedColor` and
 `Variant` so clients that subscribed earlier also receive the current state.
 
+Changes to `SeedColor` or `Variant` are also pushed to flake-wm's Material
+Shell theme interface (`cc.charofstring.FlakeWM.MaterialTheme`,
+`/cc/charofstring/FlakeWM/MaterialTheme`) via `SetTheme`, using the existing
+flake-wm mode (`auto`, `light`, or `dark`). A seed-only change keeps
+flake-wm's current variant, and a variant-only change keeps flake-wm's
+current seed. At startup both saved seed and variant are sent once.
+
 ## Auto-toggling
 
 When auto-toggling is enabled, the service installs standard user cron jobs

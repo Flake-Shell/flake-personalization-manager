@@ -8,6 +8,7 @@ cc_library(
     hdrs = ["dbus_manager.h"],
     deps = [
         "//src/cursor_theme_manager",
+        "//src/flake_wm_theme_sync",
         "//src/gtk_theme_manager",
         "//src/icon_theme_manager",
         "//src/material_color_manager",
