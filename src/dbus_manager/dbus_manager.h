@@ -119,6 +119,11 @@ class DBusManager {
   void RegisterVTable();
 
   /**
+   * @brief Emits PropertiesChanged for the initial Material color state.
+   */
+  void EmitMaterialColorProperties();
+
+  /**
    * @brief Gets list of installed GTK themes.
    * @return Vector of theme names.
    */

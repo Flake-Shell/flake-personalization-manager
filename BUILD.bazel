@@ -9,5 +9,8 @@ package(default_visibility = ["//visibility:public"])
 sh_binary(
     name = "install",
     srcs = ["//bazel:install.sh"],
-    data = ["//src:flake_personalization_manager"],
+    data = [
+        "//data:org.flake.PersonalizationManager.service",
+        "//src:flake_personalization_manager",
+    ],
 )

@@ -93,6 +93,7 @@ void DBusManager::Run() {
   if (connection_) {
     connection_->enterEventLoopAsync();
     event_loop_started_ = true;
+    EmitMaterialColorProperties();
   }
   while (running_) {
     std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -317,6 +318,16 @@ void DBusManager::RegisterVTable() {
       sdbus::registerSignal("VariantChanged")
           .withParameters<std::string>("variant"),
   }).forInterface(DBusInterface);
+}
+
+void DBusManager::EmitMaterialColorProperties() {
+  if (!adaptor_) {
+    return;
+  }
+  std::vector<sdbus::PropertyName> changed_properties;
+  changed_properties.emplace_back("SeedColor");
+  changed_properties.emplace_back("Variant");
+  adaptor_->emitPropertiesChangedSignal(DBusInterface, changed_properties);
 }
 
 std::vector<std::string> DBusManager::GetInstalledGtkThemes() {

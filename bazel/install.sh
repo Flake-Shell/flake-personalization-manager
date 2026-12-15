@@ -24,8 +24,13 @@ done
 # `bazel run` starts us inside the runfiles tree; bazel-bin/install does not.
 runfiles="${RUNFILES_DIR:-$0.runfiles}"
 src="$runfiles/_main/src/flake_personalization_manager"
+service_template="$runfiles/_main/data/org.flake.PersonalizationManager.service"
 if [[ ! -x "$src" ]]; then
   echo "install: no build found in $src; run this through Bazel (see above)" >&2
+  exit 1
+fi
+if [[ ! -f "$service_template" ]]; then
+  echo "install: missing D-Bus service template: $service_template" >&2
   exit 1
 fi
 
@@ -37,7 +42,12 @@ resolve() {
 }
 destdir="$(resolve "$destdir")"
 root="$destdir$prefix"
+bindir="${prefix%/}/bin"
 
 install -Dm755 "$src" "$root/bin/flake-personalization-manager"
+install -Dm644 "$service_template" \
+  "$root/share/dbus-1/services/org.flake.PersonalizationManager.service"
+sed -i "s|@BINDIR@|$bindir|g" \
+  "$root/share/dbus-1/services/org.flake.PersonalizationManager.service"
 
 echo "Installed flake-personalization-manager to $root"

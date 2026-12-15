@@ -106,6 +106,11 @@ The project follows a modular architecture where each theme manager is a separat
 Changes to `SeedColor` and `Variant` also emit standard
 `org.freedesktop.DBus.Properties.PropertiesChanged`.
 
+The service ships a D-Bus activation file so clients can call `GetAll` to
+start it and fetch the initial state, then listen for `PropertiesChanged`.
+The service also emits `PropertiesChanged` for `SeedColor` and `Variant` at
+startup so earlier subscribers receive the current state.
+
 ## Code Style Guidelines
 
 ### File Organization

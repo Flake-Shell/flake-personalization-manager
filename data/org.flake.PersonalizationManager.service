@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.flake.PersonalizationManager
+Exec=@BINDIR@/flake-personalization-manager

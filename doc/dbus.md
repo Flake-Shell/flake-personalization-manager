@@ -76,6 +76,22 @@ prints a message and exits with code 0.
 Property changes also emit the standard `org.freedesktop.DBus.Properties`
 `PropertiesChanged` signal for `SeedColor` and `Variant`.
 
+## Synchronization
+
+The service is D-Bus activatable through
+`/usr/share/dbus-1/services/org.flake.PersonalizationManager.service`. Clients
+that start before the service should:
+
+1. Subscribe to `PropertiesChanged` (and optionally `SeedChanged` and
+   `VariantChanged`).
+2. Call `org.freedesktop.DBus.Properties.GetAll` on the service interface to
+   fetch the current `SeedColor` and `Variant`. This also starts the service if
+   it is not running.
+3. Apply the returned values, then keep applying subsequent property changes.
+
+When the service starts, it emits `PropertiesChanged` for `SeedColor` and
+`Variant` so clients that subscribed earlier also receive the current state.
+
 ## Auto-toggling
 
 When auto-toggling is enabled, the service installs standard user cron jobs
