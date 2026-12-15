@@ -39,6 +39,12 @@ Build all targets:
 bazel build //...
 ```
 
+Run unit tests:
+
+```bash
+bazel test //...
+```
+
 Run the service:
 
 ```bash
@@ -50,6 +56,7 @@ Run code checks:
 ```bash
 cpplint --recursive src/
 clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
+  -Ilib/abseil-cpp -Ilib/gtest/googletest/include \
   -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
   -I/usr/include/qt6 -I/usr/include/qt6/QtCore -I/usr/include/qt6/QtGui \
   -I/usr/include/qt6/QtWidgets -DQT_NO_KEYWORDS
@@ -130,4 +137,4 @@ Please refer to [doc/dbus.md](./doc/dbus.md).
 ## COPYING
 The project is licensed under GNU GENERAL PUBLIC LICENSE Version 3, or (at
 your opinion) any later version of GPL. You may obtain a copy of the license
-[here](./COPYING).
+[here](./COPYING). Third-party notices are listed in [NOTICE](./NOTICE).

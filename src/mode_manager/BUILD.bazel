@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -14,5 +14,16 @@ cc_library(
         "//src/qt_theme_manager",
         "@glib//:glib",
         "@glib//:gio",
+    ],
+)
+
+cc_test(
+    name = "mode_manager_test",
+    srcs = ["mode_manager_test.cc"],
+    deps = [
+        ":mode_manager",
+        "//src/config_manager",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
     ],
 )

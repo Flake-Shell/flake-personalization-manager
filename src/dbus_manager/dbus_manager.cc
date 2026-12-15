@@ -21,10 +21,11 @@
 #include <sdbus-c++/VTableItems.h>
 
 #include <chrono>
-#include <iostream>
 #include <string>
 #include <thread>
 #include <vector>
+
+#include "absl/log/absl_log.h"
 
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
@@ -76,8 +77,7 @@ bool DBusManager::Initialize() {
       already_running_ = true;
       return false;
     }
-    std::cerr << "D-Bus initialization failed: " << e.getMessage()
-              << '\n';
+    ABSL_LOG(ERROR) << "D-Bus initialization failed: " << e.getMessage();
     return false;
   }
 }

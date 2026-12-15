@@ -15,8 +15,11 @@
  * The main entry of the program.
  */
 
-#include <iostream>
 #include <memory>
+
+#include "absl/log/absl_log.h"
+#include "absl/log/globals.h"
+#include "absl/log/initialize.h"
 
 #include "src/config_manager/config_manager.h"
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
@@ -44,7 +47,9 @@ int Main(int argc, char* argv[]) {
   (void)argc;
   (void)argv;
 
-  std::cout << "Flake Personalization Manager starting...\n";
+  absl::InitializeLog();
+  absl::SetStderrThreshold(absl::LogSeverityAtLeast::kInfo);
+  ABSL_LOG(INFO) << "Flake Personalization Manager starting...";
 
   // Construct configuration and theme managers without side effects yet.
   auto config = std::make_unique<
@@ -69,54 +74,54 @@ int Main(int argc, char* argv[]) {
           qt_manager.get(), mode_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
-      std::cout << "Another instance is already running. Exiting.\n";
+      ABSL_LOG(INFO) << "Another instance is already running. Exiting.";
       return 0;
     }
-    std::cerr << "Failed to initialize D-Bus manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize D-Bus manager";
     return 1;
   }
-  std::cout << "D-Bus manager initialized\n";
+  ABSL_LOG(INFO) << "D-Bus manager initialized";
 
   // Load persistent configuration.
   if (!config->Load()) {
-    std::cerr << "Failed to load configuration\n";
+    ABSL_LOG(ERROR) << "Failed to load configuration";
     return 1;
   }
 
   // Initialize mode manager before theme managers apply their themes.
   if (!mode_manager->Initialize()) {
-    std::cerr << "Failed to initialize mode manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize mode manager";
     return 1;
   }
-  std::cout << "Mode manager initialized\n";
+  ABSL_LOG(INFO) << "Mode manager initialized";
 
   // Initialize GTK theme manager.
   if (!gtk_manager->Initialize()) {
-    std::cerr << "Failed to initialize GTK theme manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize GTK theme manager";
     return 1;
   }
-  std::cout << "GTK theme manager initialized\n";
+  ABSL_LOG(INFO) << "GTK theme manager initialized";
 
   // Initialize icon theme manager.
   if (!icon_manager->Initialize()) {
-    std::cerr << "Failed to initialize icon theme manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize icon theme manager";
     return 1;
   }
-  std::cout << "Icon theme manager initialized\n";
+  ABSL_LOG(INFO) << "Icon theme manager initialized";
 
   // Initialize cursor theme manager.
   if (!cursor_manager->Initialize()) {
-    std::cerr << "Failed to initialize cursor theme manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize cursor theme manager";
     return 1;
   }
-  std::cout << "Cursor theme manager initialized\n";
+  ABSL_LOG(INFO) << "Cursor theme manager initialized";
 
   // Initialize Qt theme manager.
   if (!qt_manager->Initialize()) {
-    std::cerr << "Failed to initialize Qt theme manager\n";
+    ABSL_LOG(ERROR) << "Failed to initialize Qt theme manager";
     return 1;
   }
-  std::cout << "Qt theme manager initialized\n";
+  ABSL_LOG(INFO) << "Qt theme manager initialized";
 
   // Run the main event loop.
   dbus_manager->Run();

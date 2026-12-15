@@ -13,5 +13,8 @@ cc_binary(
         "//src/icon_theme_manager",
         "//src/mode_manager",
         "//src/qt_theme_manager",
+        "@abseil-cpp//absl/log:absl_log",
+        "@abseil-cpp//absl/log:globals",
+        "@abseil-cpp//absl/log:initialize",
     ],
 )

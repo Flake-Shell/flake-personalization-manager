@@ -223,12 +223,16 @@ The project uses Bazel as the build system with:
 # Build all targets
 bazel build //...
 
+# Run unit tests
+bazel test //...
+
 # Build specific target
 bazel build //src/gtk_theme_manager:gtk_theme_manager
 
 # Run linters
 cpplint --recursive src/
-clang-tidy src/**/*.cc -- -std=c++17 -I.
+clang-tidy src/**/*.cc -- -std=c++17 -I. \
+  -Ilib/abseil-cpp -Ilib/gtest/googletest/include
 ```
 
 ## Dependencies
@@ -237,6 +241,14 @@ clang-tidy src/**/*.cc -- -std=c++17 -I.
 - **platforms**: Platform definitions
 - **sdbus-c++**: D-Bus C++ bindings
 - **glib/gio**: GSettings and system integration
+- **Qt6**: Qt Widgets integration
+- **Abseil**: Logging and common libraries (vendored in `lib/abseil-cpp`)
+- **Google Test**: Unit testing framework (vendored in `lib/gtest`)
+
+## Logging and Testing
+
+- Use Abseil logging (`ABSL_LOG`) for application logging.
+- Use Google Test and `cc_test` targets for unit tests.
 
 ## Development Status
 

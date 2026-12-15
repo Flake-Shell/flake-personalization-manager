@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -8,5 +8,15 @@ cc_library(
     hdrs = ["config_manager.h"],
     deps = [
         "@glib//:glib",
+    ],
+)
+
+cc_test(
+    name = "config_manager_test",
+    srcs = ["config_manager_test.cc"],
+    deps = [
+        ":config_manager",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
     ],
 )

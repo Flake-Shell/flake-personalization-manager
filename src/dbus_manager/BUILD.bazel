@@ -13,5 +13,6 @@ cc_library(
         "//src/mode_manager",
         "//src/qt_theme_manager",
         "//third_party:sdbus-cpp",
+        "@abseil-cpp//absl/log:absl_log",
     ],
 )
