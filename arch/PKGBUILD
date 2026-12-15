@@ -1,7 +1,7 @@
 # Maintainer: CharOfString <root@charofstring.cc>
 
 pkgname=flake-personalization-manager
-pkgver=1.0.2
+pkgver=1.0.3
 pkgrel=1
 pkgdesc='Theme and appearance manager for Flake Shell'
 arch=('x86_64' 'aarch64')
