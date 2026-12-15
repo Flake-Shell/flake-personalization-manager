@@ -1,3 +1,9 @@
+flake-personalization-manager (1.0.2-flake1) unstable; urgency=medium
+
+  * Supported D-Bus auto-activation.
+
+ -- CharOfString <root@charofstring.cc>  Tue, 15 Dec 2026 15:29:11 -0600
+
 flake-personalization-manager (0.1.0-flake1) unstable; urgency=medium
 
   * Initial release.
