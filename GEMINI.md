@@ -69,6 +69,9 @@ The project follows a modular architecture where each theme manager is a separat
 - `SetWallpaper(s image_path) -> b`: Extract a seed color from an image,
   store it, and emit `SeedChanged` if the seed changes.
 - `GetSeedColor() -> s`: Return the stored seed color as `#RRGGBB`.
+- `SetVariant(s variant) -> b`: Set the Material color scheme variant and
+  emit `VariantChanged` if the variant changes.
+- `GetVariant() -> s`: Return the configured variant name.
 
 ### Properties
 
@@ -92,11 +95,16 @@ The project follows a modular architecture where each theme manager is a separat
 - `LightTime` (i, read-only): Configured light mode start time in `HHMM` format.
 - `DarkTime` (i, read-only): Configured dark mode start time in `HHMM` format.
 - `SeedColor` (s, read-only): Stored seed color as `#RRGGBB`.
+- `Variant` (s, read-write): Material color scheme variant.
 
 ### Signals
 
 - `SeedChanged(s seed_color)`: Emitted when `SetWallpaper` changes the stored
   seed color.
+- `VariantChanged(s variant)`: Emitted when `SetVariant` changes the variant.
+
+Changes to `SeedColor` and `Variant` also emit standard
+`org.freedesktop.DBus.Properties.PropertiesChanged`.
 
 ## Code Style Guidelines
 

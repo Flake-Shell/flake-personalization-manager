@@ -101,11 +101,14 @@ dark_time=1900
 
 [material_color]
 seed_color=#2196F3
+variant=tonal-spot
 ```
 
 Passing a wallpaper image path to the `SetWallpaper` D-Bus method computes a
 seed color with Material Color Utilities, stores it in `[material_color]`, and
-emits `SeedChanged` when the seed changes.
+emits `SeedChanged` when the seed changes. The color scheme variant can be set
+with `SetVariant`; valid variants are `tonal-spot`, `content`, `expressive`,
+`fidelity`, `fruit-salad`, `monochrome`, `neutral`, `vibrant`, and `rainbow`.
 
 The program applies the configured theme for the current system color scheme
 when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,

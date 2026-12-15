@@ -37,6 +37,8 @@ prints a message and exits with code 0.
 | `SetAutoToggleSchedule` | `(ii) -> b` | Set the light and dark mode start times in `HHMM` 24-hour format. |
 | `SetWallpaper` | `(s) -> b` | Extract a seed color from a wallpaper image and store it. Emits `SeedChanged` if the seed changes. |
 | `GetSeedColor` | `() -> s` | Return the stored seed color as `#RRGGBB`. |
+| `SetVariant` | `(s) -> b` | Set the Material color scheme variant. Emits `VariantChanged` if the variant changes. |
+| `GetVariant` | `() -> s` | Return the configured Material color scheme variant. |
 
 ## Properties
 
@@ -62,12 +64,17 @@ prints a message and exits with code 0.
 | `LightTime` | `i` | read-only | Configured light mode start time in `HHMM` format. |
 | `DarkTime` | `i` | read-only | Configured dark mode start time in `HHMM` format. |
 | `SeedColor` | `s` | read-only | Stored seed color as `#RRGGBB`. |
+| `Variant` | `s` | read-write | Material color scheme variant. |
 
 ## Signals
 
 | Signal | Signature | Description |
 | --- | --- | --- |
 | `SeedChanged` | `(s)` | Emitted with the new seed color when `SetWallpaper` changes the stored seed. |
+| `VariantChanged` | `(s)` | Emitted with the new variant when `SetVariant` changes the variant. |
+
+Property changes also emit the standard `org.freedesktop.DBus.Properties`
+`PropertiesChanged` signal for `SeedColor` and `Variant`.
 
 ## Auto-toggling
 
@@ -164,4 +171,12 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user call org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager GetSeedColor
+
+# Set and query the Material color scheme variant
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetVariant s "expressive"
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetVariant
 ```

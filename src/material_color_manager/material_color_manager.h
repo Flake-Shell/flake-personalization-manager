@@ -85,9 +85,23 @@ class MaterialColorManager {
    */
   std::string GetSeedColor() const;
 
+  /**
+   * @brief Sets the Material color scheme variant.
+   * @param variant Variant name such as "tonal-spot", "content", or "vibrant".
+   * @return true on success, false on failure.
+   */
+  bool SetVariant(const std::string& variant);
+
+  /**
+   * @brief Returns the configured Material color scheme variant.
+   * @return Canonical variant name such as "tonal-spot".
+   */
+  std::string GetVariant() const;
+
  private:
   ConfigManager* config_;
   std::string seed_color_;
+  std::string variant_ = "tonal-spot";
 };
 
 }  // namespace manager

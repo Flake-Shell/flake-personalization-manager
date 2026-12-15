@@ -300,6 +300,22 @@ void DBusManager::RegisterVTable() {
           .withGetter([this] { return GetSeedColor(); }),
       sdbus::registerSignal("SeedChanged")
           .withParameters<std::string>("seed_color"),
+      sdbus::registerMethod("SetVariant")
+          .implementedAs([this](const std::string& variant) {
+            return SetVariant(variant);
+          })
+          .withInputParamNames("variant")
+          .withOutputParamNames("success"),
+      sdbus::registerMethod("GetVariant")
+          .implementedAs([this] { return GetVariant(); })
+          .withOutputParamNames("variant"),
+      sdbus::registerProperty("Variant")
+          .withGetter([this] { return GetVariant(); })
+          .withSetter([this](const std::string& variant) {
+            SetVariant(variant);
+          }),
+      sdbus::registerSignal("VariantChanged")
+          .withParameters<std::string>("variant"),
   }).forInterface(DBusInterface);
 }
 
@@ -379,12 +395,36 @@ bool DBusManager::SetWallpaper(const std::string& image_path) {
     adaptor_->emitSignal("SeedChanged")
         .onInterface(DBusInterface)
         .withArguments(seed_color);
+    std::vector<sdbus::PropertyName> changed_properties;
+    changed_properties.emplace_back("SeedColor");
+    adaptor_->emitPropertiesChangedSignal(DBusInterface, changed_properties);
   }
   return true;
 }
 
 std::string DBusManager::GetSeedColor() {
   return material_color_manager_->GetSeedColor();
+}
+
+bool DBusManager::SetVariant(const std::string& variant) {
+  std::string previous_variant = material_color_manager_->GetVariant();
+  if (!material_color_manager_->SetVariant(variant)) {
+    return false;
+  }
+  std::string current_variant = material_color_manager_->GetVariant();
+  if (current_variant != previous_variant) {
+    adaptor_->emitSignal("VariantChanged")
+        .onInterface(DBusInterface)
+        .withArguments(current_variant);
+    std::vector<sdbus::PropertyName> changed_properties;
+    changed_properties.emplace_back("Variant");
+    adaptor_->emitPropertiesChangedSignal(DBusInterface, changed_properties);
+  }
+  return true;
+}
+
+std::string DBusManager::GetVariant() {
+  return material_color_manager_->GetVariant();
 }
 
 }  // namespace manager

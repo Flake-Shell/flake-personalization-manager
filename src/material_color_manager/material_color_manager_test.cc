@@ -140,6 +140,39 @@ TEST_F(MaterialColorManagerTest, SetSeedFromImageFailsForMissingImage) {  // NOL
   EXPECT_EQ(manager.GetSeedColor(), "");
 }
 
+TEST_F(MaterialColorManagerTest, DefaultVariantIsTonalSpot) {  // NOLINT
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_EQ(manager.GetVariant(), "tonal-spot");
+}
+
+TEST_F(MaterialColorManagerTest, SetVariantPersistsAndCanonicalizes) {  // NOLINT
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_TRUE(manager.SetVariant("FruitSalad"));
+  EXPECT_EQ(manager.GetVariant(), "fruit-salad");
+
+  ConfigManager reloaded_config;
+  ASSERT_TRUE(reloaded_config.Load());
+  MaterialColorManager reloaded(&reloaded_config);
+  ASSERT_TRUE(reloaded.Initialize());
+  EXPECT_EQ(reloaded.GetVariant(), "fruit-salad");
+}
+
+TEST_F(MaterialColorManagerTest, RejectsInvalidVariant) {  // NOLINT
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_TRUE(manager.SetVariant("content"));
+  EXPECT_FALSE(manager.SetVariant("invalid"));
+  EXPECT_EQ(manager.GetVariant(), "content");
+}
+
 }  // namespace
 }  // namespace manager
 }  // namespace personalization

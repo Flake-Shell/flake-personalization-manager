@@ -42,6 +42,50 @@ constexpr uint16_t KMaxColors = 128;
 constexpr char KDefaultSeedColor[] = "#2196F3";
 constexpr char KConfigGroup[] = "material_color";
 constexpr char KSeedColorKey[] = "seed_color";
+constexpr char KVariantKey[] = "variant";
+constexpr char KDefaultVariant[] = "tonal-spot";
+
+// Returns the canonical variant name, or an empty string for an invalid name.
+std::string CanonicalVariant(const std::string& variant) {
+  std::string key;
+  for (char character : variant) {
+    if (character == '-' || character == '_' || character == ' ') {
+      continue;
+    }
+    if (character >= 'A' && character <= 'Z') {
+      character = static_cast<char>((character - 'A') + 'a');
+    }
+    key.push_back(character);
+  }
+  if (key == "tonalspot") {
+    return "tonal-spot";
+  }
+  if (key == "content") {
+    return "content";
+  }
+  if (key == "expressive") {
+    return "expressive";
+  }
+  if (key == "fidelity") {
+    return "fidelity";
+  }
+  if (key == "fruitsalad") {
+    return "fruit-salad";
+  }
+  if (key == "monochrome") {
+    return "monochrome";
+  }
+  if (key == "neutral") {
+    return "neutral";
+  }
+  if (key == "vibrant") {
+    return "vibrant";
+  }
+  if (key == "rainbow") {
+    return "rainbow";
+  }
+  return "";
+}
 
 // Formats an ARGB color as an uppercase "#RRGGBB" string.
 std::string FormatHexColor(material_color_utilities::Argb argb) {
@@ -113,6 +157,13 @@ bool MaterialColorManager::Initialize() {
     return false;
   }
   seed_color_ = config_->GetString(KConfigGroup, KSeedColorKey, "");
+  std::string variant =
+      config_->GetString(KConfigGroup, KVariantKey, KDefaultVariant);
+  std::string canonical = CanonicalVariant(variant);
+  if (canonical.empty()) {
+    canonical = KDefaultVariant;
+  }
+  variant_ = canonical;
   return true;
 }
 
@@ -139,6 +190,22 @@ bool MaterialColorManager::SetSeedFromImage(std::string image_path) {
 
 std::string MaterialColorManager::GetSeedColor() const {
   return seed_color_;
+}
+
+bool MaterialColorManager::SetVariant(const std::string& variant) {
+  std::string canonical = CanonicalVariant(variant);
+  if (canonical.empty()) {
+    return false;
+  }
+  variant_ = canonical;
+  if (config_ != nullptr) {
+    return config_->SetString(KConfigGroup, KVariantKey, variant_);
+  }
+  return true;
+}
+
+std::string MaterialColorManager::GetVariant() const {
+  return variant_;
 }
 
 }  // namespace manager

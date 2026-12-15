@@ -237,6 +237,19 @@ class DBusManager {
    */
   std::string GetSeedColor();
 
+  /**
+   * @brief Sets the Material color scheme variant.
+   * @param variant Variant name such as "tonal-spot", "content", or "vibrant".
+   * @return true on success, false on failure.
+   */
+  bool SetVariant(const std::string& variant);
+
+  /**
+   * @brief Gets the configured Material color scheme variant.
+   * @return Canonical variant name such as "tonal-spot".
+   */
+  std::string GetVariant();
+
   GtkThemeManager* gtk_manager_;
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
