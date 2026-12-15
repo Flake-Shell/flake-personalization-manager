@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+
+BAZEL ?= bazel
+include /usr/share/dpkg/buildflags.mk
+BAZEL_FLAGS = -c opt --symlink_prefix=/ \
+	$(if $(findstring -D_FORTIFY_SOURCE,$(CPPFLAGS) $(CXXFLAGS)),--cxxopt=-U_FORTIFY_SOURCE) \
+	$(foreach flag,$(CPPFLAGS) $(CXXFLAGS),--cxxopt=$(flag)) \
+	$(foreach flag,$(filter-out %pack-relative-relocs,$(LDFLAGS)),--linkopt=$(flag))
+
+%:
+	dh $@
+
+override_dh_auto_configure:
+
+override_dh_auto_build:
+	$(BAZEL) build $(BAZEL_FLAGS) //src:flake_personalization_manager //:install
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	$(BAZEL) test $(BAZEL_FLAGS) //...
+endif
+
+override_dh_auto_install:
+	$(BAZEL) run $(BAZEL_FLAGS) //:install -- --prefix=/usr --destdir=$(CURDIR)/debian/flake-personalization-manager
+
+override_dh_auto_clean:
+	rm -rf $(CURDIR)/bazel-bin $(CURDIR)/bazel-out \
+		$(CURDIR)/bazel-testlogs $(CURDIR)/bazel-flake-personalization-manager

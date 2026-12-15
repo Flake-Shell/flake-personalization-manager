@@ -63,6 +63,34 @@ clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
   -I/usr/include/qt6/QtWidgets -DQT_NO_KEYWORDS
 ```
 
+Install from a Bazel build:
+
+```bash
+bazel run //:install -- --prefix=/usr --destdir=DIR
+```
+
+## Packaging
+
+### Arch Linux
+
+Build the package from the `arch` directory:
+
+```bash
+cd arch
+makepkg
+```
+
+### Debian / Ubuntu
+
+Build a Debian package from the repository root:
+
+```bash
+dpkg-buildpackage -us -uc -b
+```
+
+A recent `bazel` must be available on `PATH`; Debian and Ubuntu do not
+package a recent enough version.
+
 ## Configuration
 Theme settings are saved in:
 

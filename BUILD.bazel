@@ -1,1 +1,13 @@
-# Top-level BUILD file.
+# Top-level BUILD file for Flake Personalization Manager.
+
+load("@rules_shell//shell:sh_binary.bzl", "sh_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+# Installs the manager binary into a prefix:
+#   bazel run //:install -- [--prefix=/usr/local] [--destdir=DIR]
+sh_binary(
+    name = "install",
+    srcs = ["//bazel:install.sh"],
+    data = ["//src:flake_personalization_manager"],
+)

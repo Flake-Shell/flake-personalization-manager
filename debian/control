@@ -1,0 +1,28 @@
+Source: flake-personalization-manager
+Section: utils
+Priority: optional
+Maintainer: CharOfString <root@charofstring.cc>
+Build-Depends: debhelper-compat (= 13),
+ build-essential,
+ pkg-config,
+ libglib2.0-dev,
+ libsdbus-c++-dev,
+ libsystemd-dev,
+ qt6-base-dev
+Standards-Version: 4.7.0
+Homepage: https://github.com/Flake-Shell/flake-personalization-manager
+Rules-Requires-Root: no
+
+Package: flake-personalization-manager
+Architecture: any
+Depends: ${shlibs:Depends},
+ ${misc:Depends},
+ systemd,
+ libglib2.0-bin,
+ cron,
+ dconf-gsettings-backend
+Recommends: qt6-wayland
+Description: Theme and appearance manager for Flake Shell
+ Flake Personalization Manager is a singleton D-Bus service that manages
+ GTK, icon, cursor, and Qt themes, Material Design seed colors, and
+ light/dark mode switching with automatic cron-based toggling.

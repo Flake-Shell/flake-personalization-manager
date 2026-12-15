@@ -163,7 +163,7 @@
   "moduleExtensions": {
     "//third_party:glib_extension.bzl%glib": {
       "general": {
-        "bzlTransitiveDigest": "1gHIiqsPFJrrf+cEJSTIP69KasUVQgQl+APlN4A5aRg=",
+        "bzlTransitiveDigest": "AukU+L9cPziil4O0DLOZTq0URuUUtfkJMS4AgyidO5M=",
         "usagesDigest": "vLYGZQ2ZpOpNJzSECDvfgfZipmJAtfaJTtCVtxojbqE=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
@@ -176,7 +176,7 @@
     },
     "//third_party:qt_extension.bzl%qt6": {
       "general": {
-        "bzlTransitiveDigest": "ee6utOLoeJNJIfkgz2i8secrWAfgHqGLXg4xk0ul2mg=",
+        "bzlTransitiveDigest": "b7qQ/eC6N81btuYmsC7EDClekbHCzKod6ekDuQzDpE0=",
         "usagesDigest": "hgVKitnTGThqNkKjKCunwXULJZFEy8kqTmkKEEwlUNE=",
         "recordedInputs": [],
         "generatedRepoSpecs": {

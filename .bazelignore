@@ -1,2 +1,5 @@
+arch/pkg
+arch/src
+debian/flake-personalization-manager
 lib/abseil-cpp
 lib/gtest
