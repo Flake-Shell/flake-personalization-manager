@@ -27,6 +27,7 @@ The project follows a modular architecture where each theme manager is a separat
 - **IconThemeManager**: Manages icon theme settings
 - **CursorThemeManager**: Manages cursor theme settings
 - **QtThemeManager**: Manages Qt theme settings (QWidget + QtQuick)
+- **MaterialColorManager**: Generates Material Design colors and seeds from images
 - **ModeManager**: Handles light/dark mode switching and cron auto-toggling
 
 ## D-Bus Interface
@@ -232,7 +233,8 @@ bazel build //src/gtk_theme_manager:gtk_theme_manager
 # Run linters
 cpplint --recursive src/
 clang-tidy src/**/*.cc -- -std=c++17 -I. \
-  -Ilib/abseil-cpp -Ilib/gtest/googletest/include
+  -Ilib/material-color-utilities -Ilib/abseil-cpp \
+  -Ilib/gtest/googletest/include
 ```
 
 ## Dependencies

@@ -12,45 +12,54 @@
  * You should have received a copy of the GNU General Public License along
  * with this program. If not, see <https://www.gnu.org/licenses/>.
  * ----------------------------------------------------------------------------
- * Color theme manager for querying material design colors.
+ * Color theme manager for generating Material Design color schemes.
  */
 
 #ifndef SRC_MATERIAL_COLOR_MANAGER_MATERIAL_COLOR_MANAGER_H_
 #define SRC_MATERIAL_COLOR_MANAGER_MATERIAL_COLOR_MANAGER_H_
 
+#include <cstdint>
 #include <string>
 
 namespace flake {
 namespace personalization {
 namespace manager {
 
-enum class MaterialColorVariants {
+/**
+ * @brief Material Design color scheme variants.
+ */
+enum class MaterialColorVariants : std::uint8_t {
   KTonalSpot = 0,
-  kContent = 1,
-  kExpressive = 2,
-  kFidelity = 3,
-  kFruitSalad = 4,
-  kMonochrome = 5,
-  kNeutral = 6,
-  kVibrant = 7,
-  kRainbow = 8,
+  KContent = 1,
+  KExpressive = 2,
+  KFidelity = 3,
+  KFruitSalad = 4,
+  KMonochrome = 5,
+  KNeutral = 6,
+  KVibrant = 7,
+  KRainbow = 8,
 };
 
+/**
+ * @brief Manages Material Design color scheme generation.
+ */
 class MaterialColorManager {
  public:
   /**
-   * The default constructor of material color manager.
+   * @brief Constructs a MaterialColorManager instance.
    */
   explicit MaterialColorManager() = default;
 
   /**
-   * The default destructor of material color manager.
+   * @brief Destroys the MaterialColorManager instance.
    */
   virtual ~MaterialColorManager() = default;
 
   /**
-   * Generates seed color from an image.
-   * @return The generated seed color.
+   * @brief Generates a seed color from an image.
+   * @param image_path Path to the image file.
+   * @return Seed color as an uppercase "#RRGGBB" string, or an empty string
+   *         on failure.
    */
   std::string GetSeedColorFromImage(std::string image_path);
 };

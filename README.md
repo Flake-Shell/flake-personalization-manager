@@ -56,7 +56,8 @@ Run code checks:
 ```bash
 cpplint --recursive src/
 clang-tidy src/*/*.cc src/main.cc -- -std=c++17 -I. \
-  -Ilib/abseil-cpp -Ilib/gtest/googletest/include \
+  -Ilib/material-color-utilities -Ilib/abseil-cpp \
+  -Ilib/gtest/googletest/include \
   -I/usr/include/glib-2.0 -I/usr/lib/glib-2.0/include \
   -I/usr/include/qt6 -I/usr/include/qt6/QtCore -I/usr/include/qt6/QtGui \
   -I/usr/include/qt6/QtWidgets -DQT_NO_KEYWORDS

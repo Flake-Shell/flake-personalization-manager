@@ -1,4 +1,4 @@
-load("@rules_cc//cc:defs.bzl", "cc_library")
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
@@ -7,9 +7,19 @@ cc_library(
     srcs = ["material_color_manager.cc"],
     hdrs = ["material_color_manager.h"],
     deps = [
-        "//src/config_manager",
-        "@glib",
-        "@glib//:gio",
+        "//lib/material-color-utilities:material_color_utilities",
+        "@abseil-cpp//absl/log:absl_log",
+        "@qt6//:widgets",
+    ],
+)
+
+cc_test(
+    name = "material_color_manager_test",
+    srcs = ["material_color_manager_test.cc"],
+    deps = [
+        ":material_color_manager",
+        "@googletest//:gtest",
+        "@googletest//:gtest_main",
         "@qt6//:widgets",
     ],
 )
