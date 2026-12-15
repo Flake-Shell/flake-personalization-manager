@@ -145,8 +145,8 @@ jobs:
       - name: Check that the package installs
         run: |
           apt-get install -y --no-install-recommends ./dist/*.deb
-          test -x /usr/bin/flake-sni-server
-          if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
+          test -x /usr/bin/flake-personalization-manager
+          if ldd /usr/bin/flake-personalization-manager | grep 'not found'; then exit 1; fi
 
       - uses: actions/upload-artifact@v7
         with:
@@ -187,7 +187,15 @@ jobs:
       - name: Install build dependencies
         run: |
           source arch/PKGBUILD
-          pacman -S --noconfirm --needed "${depends[@]}" "${makedepends[@]}"
+          packages=()
+          for package in "${depends[@]}" "${makedepends[@]}"; do
+            # bazelisk is installed above and conflicts with the bazel package.
+            if [[ $package == bazel ]]; then
+              continue
+            fi
+            packages+=("$package")
+          done
+          pacman -S --noconfirm --needed "${packages[@]}"
 
       # makepkg refuses to run as root.
       - name: Build the package
@@ -206,8 +214,8 @@ jobs:
       - name: Check that the package installs
         run: |
           pacman -U --noconfirm dist/*.pkg.tar.*
-          test -x /usr/bin/flake-sni-server
-          if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
+          test -x /usr/bin/flake-personalization-manager
+          if ldd /usr/bin/flake-personalization-manager | grep 'not found'; then exit 1; fi
 
       - uses: actions/upload-artifact@v7
         with:
