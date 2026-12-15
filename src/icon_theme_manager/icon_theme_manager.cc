@@ -117,10 +117,7 @@ bool IconThemeManager::Initialize() {
   }
 
   // Apply the theme for the current color scheme on startup.
-  if (IsDarkMode()) {
-    return ApplyTheme(dark_mode_theme_);
-  }
-  return ApplyTheme(light_mode_theme_);
+  return ApplyActiveTheme();
 }
 
 std::vector<std::string> IconThemeManager::GetInstalledThemes() const {
@@ -216,6 +213,13 @@ std::string IconThemeManager::GetLightModeTheme() const {
 
 std::string IconThemeManager::GetDarkModeTheme() const {
   return dark_mode_theme_;
+}
+
+bool IconThemeManager::ApplyActiveTheme() const {
+  if (IsDarkMode()) {
+    return ApplyTheme(dark_mode_theme_);
+  }
+  return ApplyTheme(light_mode_theme_);
 }
 
 bool IconThemeManager::IsDarkMode() const {

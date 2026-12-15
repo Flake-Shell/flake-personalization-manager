@@ -27,7 +27,7 @@ The project follows a modular architecture where each theme manager is a separat
 - **IconThemeManager**: Manages icon theme settings
 - **CursorThemeManager**: Manages cursor theme settings
 - **QtThemeManager**: Manages Qt theme settings (QWidget + QtQuick)
-- **ModeManager**: Handles light/dark mode switching and auto-toggling
+- **ModeManager**: Handles light/dark mode switching and cron auto-toggling
 
 ## D-Bus Interface
 
@@ -57,6 +57,14 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetCurrentQtQuickTheme() -> s`: Return the active QtQuick style name.
 - `SetQtQuickTheme(s light_theme, s dark_theme) -> b`: Set the QtQuick styles
   for light and dark modes and apply the style for the current color scheme.
+- `GetMode() -> s`: Return the current mode, `light` or `dark`.
+- `SetMode(s mode) -> b`: Set the system mode and apply matching themes.
+- `GetAutoToggleEnabled() -> b`: Return whether auto-toggling is enabled.
+- `SetAutoToggleEnabled(b enabled) -> b`: Enable or disable auto-toggling.
+- `GetLightTime() -> i`: Return the light mode start time in `HHMM` format.
+- `GetDarkTime() -> i`: Return the dark mode start time in `HHMM` format.
+- `SetAutoToggleSchedule(i light_time, i dark_time) -> b`: Set the auto-toggle
+  schedule in integer 24-hour `HHMM` format.
 
 ### Properties
 
@@ -75,6 +83,10 @@ The project follows a modular architecture where each theme manager is a separat
 - `CurrentQtQuickTheme` (s, read-only): Currently active QtQuick style.
 - `LightQtQuickTheme` (s, read-write): QtQuick style configured for light mode.
 - `DarkQtQuickTheme` (s, read-write): QtQuick style configured for dark mode.
+- `CurrentMode` (s, read-only): Current mode, `light` or `dark`.
+- `AutoToggleEnabled` (b, read-write): Whether auto-toggling is enabled.
+- `LightTime` (i, read-only): Configured light mode start time in `HHMM` format.
+- `DarkTime` (i, read-only): Configured dark mode start time in `HHMM` format.
 
 ## Code Style Guidelines
 
@@ -180,6 +192,8 @@ Light and dark theme settings are persisted in
 `$XDG_CONFIG_HOME/flake-personalization-manager/config.ini` (or
 `~/.config/flake-personalization-manager/config.ini`). On startup, managers
 load configured themes and apply the theme matching the current color scheme.
+Auto-toggling is implemented with standard user cron jobs managed in the
+user crontab.
 
 ### Comments
 
@@ -232,9 +246,9 @@ Currently implemented:
 - [x] Icon theme manager
 - [x] Cursor theme manager
 - [x] Qt theme manager
+- [x] Mode manager
+- [x] Auto-toggling (CORN)
 - [x] D-Bus integration
-- [ ] Mode manager
-- [ ] Auto-toggling (CORN)
 
 ## License
 

@@ -28,6 +28,13 @@ prints a message and exits with code 0.
 | `GetInstalledQtQuickThemes` | `() -> as` | Return installed QtQuick style names. |
 | `GetCurrentQtQuickTheme` | `() -> s` | Return the active QtQuick style name. |
 | `SetQtQuickTheme` | `(ss) -> b` | Set light and dark QtQuick styles. The style for the current color scheme is applied. |
+| `GetMode` | `() -> s` | Return the current mode, `light` or `dark`. |
+| `SetMode` | `(s) -> b` | Set the system mode to `light` or `dark` and apply matching themes. |
+| `GetAutoToggleEnabled` | `() -> b` | Return whether automatic toggling is enabled. |
+| `SetAutoToggleEnabled` | `(b) -> b` | Enable or disable automatic light/dark toggling. |
+| `GetLightTime` | `() -> i` | Return the light mode start time in `HHMM` 24-hour format. |
+| `GetDarkTime` | `() -> i` | Return the dark mode start time in `HHMM` 24-hour format. |
+| `SetAutoToggleSchedule` | `(ii) -> b` | Set the light and dark mode start times in `HHMM` 24-hour format. |
 
 ## Properties
 
@@ -48,6 +55,17 @@ prints a message and exits with code 0.
 | `CurrentQtQuickTheme` | `s` | read-only | Currently active QtQuick style. |
 | `LightQtQuickTheme` | `s` | read-write | QtQuick style configured for light mode. |
 | `DarkQtQuickTheme` | `s` | read-write | QtQuick style configured for dark mode. |
+| `CurrentMode` | `s` | read-only | Current mode, `light` or `dark`. |
+| `AutoToggleEnabled` | `b` | read-write | Whether automatic toggling is enabled. |
+| `LightTime` | `i` | read-only | Configured light mode start time in `HHMM` format. |
+| `DarkTime` | `i` | read-only | Configured dark mode start time in `HHMM` format. |
+
+## Auto-toggling
+
+When auto-toggling is enabled, the service installs standard user cron jobs
+that call `SetMode` at the configured light and dark times. Times use integer
+24-hour `HHMM` format, for example `700` means `07:00` and `1700` means
+`17:00`.
 
 ## Examples
 
@@ -112,4 +130,19 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user call org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager SetQtQuickTheme ss "Basic" "Material"
+
+# Set system mode to dark or light
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetMode s "dark"
+
+# Configure the auto-toggle schedule
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetAutoToggleSchedule ii 700 1900
+
+# Enable automatic toggling
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetAutoToggleEnabled b true
 ```

@@ -127,10 +127,7 @@ bool GtkThemeManager::Initialize() {
   }
 
   // Apply the theme for the current color scheme on startup.
-  if (IsDarkMode()) {
-    return ApplyTheme(dark_mode_theme_);
-  }
-  return ApplyTheme(light_mode_theme_);
+  return ApplyActiveTheme();
 }
 
 std::vector<std::string> GtkThemeManager::GetInstalledThemes() const {
@@ -226,6 +223,13 @@ std::string GtkThemeManager::GetLightModeTheme() const {
 
 std::string GtkThemeManager::GetDarkModeTheme() const {
   return dark_mode_theme_;
+}
+
+bool GtkThemeManager::ApplyActiveTheme() const {
+  if (IsDarkMode()) {
+    return ApplyTheme(dark_mode_theme_);
+  }
+  return ApplyTheme(light_mode_theme_);
 }
 
 bool GtkThemeManager::IsDarkMode() const {

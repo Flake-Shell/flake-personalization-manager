@@ -23,6 +23,7 @@
 #include "src/dbus_manager/dbus_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
 
 namespace {
@@ -56,12 +57,16 @@ int Main(int argc, char* argv[]) {
       flake::personalization::manager::CursorThemeManager>(config.get());
   auto qt_manager = std::make_unique<
       flake::personalization::manager::QtThemeManager>(config.get());
+  auto mode_manager = std::make_unique<
+      flake::personalization::manager::ModeManager>(
+          config.get(), gtk_manager.get(), icon_manager.get(),
+          cursor_manager.get(), qt_manager.get());
 
   // Initialize D-Bus manager to ensure single instance before applying themes.
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(
           gtk_manager.get(), icon_manager.get(), cursor_manager.get(),
-          qt_manager.get());
+          qt_manager.get(), mode_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
       std::cout << "Another instance is already running. Exiting.\n";
@@ -77,6 +82,13 @@ int Main(int argc, char* argv[]) {
     std::cerr << "Failed to load configuration\n";
     return 1;
   }
+
+  // Initialize mode manager before theme managers apply their themes.
+  if (!mode_manager->Initialize()) {
+    std::cerr << "Failed to initialize mode manager\n";
+    return 1;
+  }
+  std::cout << "Mode manager initialized\n";
 
   // Initialize GTK theme manager.
   if (!gtk_manager->Initialize()) {

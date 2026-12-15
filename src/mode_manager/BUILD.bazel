@@ -1,0 +1,18 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "mode_manager",
+    srcs = ["mode_manager.cc"],
+    hdrs = ["mode_manager.h"],
+    deps = [
+        "//src/config_manager",
+        "//src/cursor_theme_manager",
+        "//src/gtk_theme_manager",
+        "//src/icon_theme_manager",
+        "//src/qt_theme_manager",
+        "@glib//:glib",
+        "@glib//:gio",
+    ],
+)

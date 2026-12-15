@@ -20,6 +20,7 @@
 
 #include <glib.h>
 
+#include <mutex>
 #include <string>
 
 namespace flake {
@@ -69,14 +70,40 @@ class ConfigManager {
                  const std::string& value);
 
   /**
+   * @brief Returns an integer value from the configuration.
+   * @param group Configuration group name.
+   * @param key Configuration key name.
+   * @param default_value Value returned if the key is missing.
+   * @return The configured value or the default value.
+   */
+  int GetInt(const std::string& group, const std::string& key,
+             int default_value) const;
+
+  /**
+   * @brief Sets an integer value and saves the configuration file.
+   * @param group Configuration group name.
+   * @param key Configuration key name.
+   * @param value Value to store.
+   * @return true on success, false on failure.
+   */
+  bool SetInt(const std::string& group, const std::string& key, int value);
+
+  /**
    * @brief Returns the configuration file path.
    * @return Path to the configuration file.
    */
   std::string GetConfigPath() const;
 
  private:
+  /**
+   * @brief Saves the configuration file. Requires the mutex to be held.
+   * @return true on success, false on failure.
+   */
+  bool SaveLocked();
+
   GKeyFile* key_file_;
   std::string config_path_;
+  mutable std::mutex mutex_;
 };
 
 }  // namespace manager

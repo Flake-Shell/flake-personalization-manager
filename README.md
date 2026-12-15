@@ -84,6 +84,12 @@ dark_theme=Darkly
 [qt_quick]
 light_theme=Basic
 dark_theme=Material
+
+[mode]
+mode=light
+auto_toggle=false
+light_time=700
+dark_time=1900
 ```
 
 The program applies the configured theme for the current system color scheme
@@ -91,6 +97,16 @@ when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,
 `qt5ct/qt5ct.conf`, `QtProject/qtquickcontrols2.conf`, and
 `environment.d/60-flake-personalization-manager.conf` in the configuration
 directory.
+
+Auto-toggling is implemented with standard user cron jobs. When it is enabled,
+the service installs a managed block in the user crontab that calls
+`SetMode` at `light_time` and `dark_time`. Disabling auto-toggling removes
+only that managed block and keeps existing user cron jobs.
+
+Times use integer **24-hour** `HHMM` format and are zero-padded automatically:
+`0` means `00:00`, `12` means `00:12`, `700` means `07:00`, and `1700` means
+`17:00`. Wrap-around schedules such as `light_time=2000` and
+`dark_time=600` are also supported.
 
 ## D-Bus Interface
 Please refer to [doc/dbus.md](./doc/dbus.md).
@@ -108,8 +124,8 @@ Please refer to [doc/dbus.md](./doc/dbus.md).
   - [x] Query installed Qt theme (QWidget + QtQuick).
   - [x] Set installed Qt theme for light/dark mode.
 - Light/dark mode.
-  - [ ] Set system in light mode/dark mode.
-  - [ ] Setup light mode/dark mode CORN auto-toggling.
+  - [x] Set system in light mode/dark mode.
+  - [x] Setup light mode/dark mode CORN auto-toggling.
 
 ## COPYING
 The project is licensed under GNU GENERAL PUBLIC LICENSE Version 3, or (at

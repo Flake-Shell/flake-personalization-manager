@@ -99,6 +99,12 @@ class IconThemeManager {
    */
   std::string GetDarkModeTheme() const;
 
+  /**
+   * @brief Applies the configured theme for the current color scheme.
+   * @return true on success, false on failure.
+   */
+  bool ApplyActiveTheme() const;
+
  private:
   /**
    * @brief Checks if the system is currently in dark mode.

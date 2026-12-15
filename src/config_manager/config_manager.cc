@@ -21,6 +21,7 @@
 
 #include <cstdlib>
 #include <filesystem>
+#include <mutex>
 #include <string>
 #include <system_error>
 
@@ -62,6 +63,7 @@ ConfigManager::~ConfigManager() {
 }
 
 bool ConfigManager::Load() {
+  std::scoped_lock lock(mutex_);
   if (config_path_.empty()) {
     return false;
   }
@@ -83,6 +85,7 @@ bool ConfigManager::Load() {
 std::string ConfigManager::GetString(
     const std::string& group, const std::string& key,
     const std::string& default_value) const {
+  std::scoped_lock lock(mutex_);
   if (key_file_ == nullptr) {
     return default_value;
   }
@@ -106,11 +109,47 @@ std::string ConfigManager::GetString(
 bool ConfigManager::SetString(const std::string& group,
                               const std::string& key,
                               const std::string& value) {
+  std::scoped_lock lock(mutex_);
   if (key_file_ == nullptr || config_path_.empty()) {
     return false;
   }
 
   g_key_file_set_string(key_file_, group.c_str(), key.c_str(), value.c_str());
+  return SaveLocked();
+}
+
+int ConfigManager::GetInt(const std::string& group, const std::string& key,
+                          int default_value) const {
+  std::scoped_lock lock(mutex_);
+  if (key_file_ == nullptr) {
+    return default_value;
+  }
+
+  GError* error = nullptr;
+  gint value = g_key_file_get_integer(
+      key_file_, group.c_str(), key.c_str(), &error);
+  if (error != nullptr) {
+    g_error_free(error);
+    return default_value;
+  }
+  return value;
+}
+
+bool ConfigManager::SetInt(const std::string& group, const std::string& key,
+                           int value) {
+  std::scoped_lock lock(mutex_);
+  if (key_file_ == nullptr || config_path_.empty()) {
+    return false;
+  }
+
+  g_key_file_set_integer(key_file_, group.c_str(), key.c_str(), value);
+  return SaveLocked();
+}
+
+bool ConfigManager::SaveLocked() {
+  if (config_path_.empty()) {
+    return false;
+  }
 
   std::filesystem::path path(config_path_);
   std::error_code error_code;

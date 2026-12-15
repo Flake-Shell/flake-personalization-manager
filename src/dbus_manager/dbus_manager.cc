@@ -29,6 +29,7 @@
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
 
 namespace flake {
@@ -53,9 +54,10 @@ constexpr char DBusInterface[] = "org.flake.PersonalizationManager";
 
 DBusManager::DBusManager(GtkThemeManager* gtk,
                          IconThemeManager* icon,
-                         CursorThemeManager* cursor, QtThemeManager* qt)
+                         CursorThemeManager* cursor, QtThemeManager* qt,
+                         ModeManager* mode)
     : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor),
-      qt_manager_(qt) {}  // NOLINT(whitespace/indent_namespace)
+      qt_manager_(qt), mode_manager_(mode) {}  // NOLINT
 
 DBusManager::~DBusManager() {
   Stop();
@@ -242,6 +244,47 @@ void DBusManager::RegisterVTable() {
           .withSetter([this](const std::string& theme) {
             qt_manager_->SetDarkQuickTheme(theme);
           }),
+      sdbus::registerMethod("GetMode")
+          .implementedAs([this] { return GetMode(); })
+          .withOutputParamNames("mode"),
+      sdbus::registerMethod("SetMode")
+          .implementedAs([this](const std::string& mode) {
+            return SetMode(mode);
+          })
+          .withInputParamNames("mode")
+          .withOutputParamNames("success"),
+      sdbus::registerMethod("GetAutoToggleEnabled")
+          .implementedAs([this] { return GetAutoToggleEnabled(); })
+          .withOutputParamNames("enabled"),
+      sdbus::registerMethod("SetAutoToggleEnabled")
+          .implementedAs([this](bool enabled) {
+            return SetAutoToggleEnabled(enabled);
+          })
+          .withInputParamNames("enabled")
+          .withOutputParamNames("success"),
+      sdbus::registerMethod("GetLightTime")
+          .implementedAs([this] { return GetLightTime(); })
+          .withOutputParamNames("time"),
+      sdbus::registerMethod("GetDarkTime")
+          .implementedAs([this] { return GetDarkTime(); })
+          .withOutputParamNames("time"),
+      sdbus::registerMethod("SetAutoToggleSchedule")
+          .implementedAs([this](int light_time, int dark_time) {
+            return SetAutoToggleSchedule(light_time, dark_time);
+          })
+          .withInputParamNames("light_time", "dark_time")
+          .withOutputParamNames("success"),
+      sdbus::registerProperty("CurrentMode")
+          .withGetter([this] { return GetMode(); }),
+      sdbus::registerProperty("AutoToggleEnabled")
+          .withGetter([this] { return GetAutoToggleEnabled(); })
+          .withSetter([this](bool enabled) {
+            SetAutoToggleEnabled(enabled);
+          }),
+      sdbus::registerProperty("LightTime")
+          .withGetter([this] { return GetLightTime(); }),
+      sdbus::registerProperty("DarkTime")
+          .withGetter([this] { return GetDarkTime(); }),
   }).forInterface(DBusInterface);
 }
 
@@ -283,6 +326,32 @@ std::vector<std::string> DBusManager::GetInstalledQtQuickThemes() {
 
 std::string DBusManager::GetCurrentQtQuickTheme() {
   return qt_manager_->GetCurrentQuickTheme();
+}
+
+std::string DBusManager::GetMode() { return mode_manager_->GetMode(); }
+
+bool DBusManager::SetMode(const std::string& mode) {
+  return mode_manager_->SetMode(mode);
+}
+
+bool DBusManager::GetAutoToggleEnabled() {
+  return mode_manager_->GetAutoToggleEnabled();
+}
+
+bool DBusManager::SetAutoToggleEnabled(bool enabled) {
+  return mode_manager_->SetAutoToggleEnabled(enabled);
+}
+
+int DBusManager::GetLightTime() {
+  return mode_manager_->GetLightTime();
+}
+
+int DBusManager::GetDarkTime() {
+  return mode_manager_->GetDarkTime();
+}
+
+bool DBusManager::SetAutoToggleSchedule(int light_time, int dark_time) {
+  return mode_manager_->SetAutoToggleSchedule(light_time, dark_time);
 }
 
 }  // namespace manager

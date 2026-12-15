@@ -124,10 +124,7 @@ bool CursorThemeManager::Initialize() {
   }
 
   // Apply the theme for the current color scheme on startup.
-  if (IsDarkMode()) {
-    return ApplyTheme(dark_mode_theme_);
-  }
-  return ApplyTheme(light_mode_theme_);
+  return ApplyActiveTheme();
 }
 
 std::vector<std::string> CursorThemeManager::GetInstalledThemes() const {
@@ -223,6 +220,13 @@ std::string CursorThemeManager::GetLightModeTheme() const {
 
 std::string CursorThemeManager::GetDarkModeTheme() const {
   return dark_mode_theme_;
+}
+
+bool CursorThemeManager::ApplyActiveTheme() const {
+  if (IsDarkMode()) {
+    return ApplyTheme(dark_mode_theme_);
+  }
+  return ApplyTheme(light_mode_theme_);
 }
 
 bool CursorThemeManager::IsDarkMode() const {

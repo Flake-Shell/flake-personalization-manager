@@ -35,6 +35,7 @@ namespace manager {
 class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
+class ModeManager;
 class QtThemeManager;
 
 /**
@@ -56,11 +57,14 @@ class DBusManager {
    *                       Must outlive this DBusManager instance.
    * @param qt_manager Pointer to the Qt theme manager to delegate to.
    *                   Must outlive this DBusManager instance.
+   * @param mode_manager Pointer to the mode manager to delegate to.
+   *                     Must outlive this DBusManager instance.
    */
   explicit DBusManager(GtkThemeManager* gtk_manager,
                        IconThemeManager* icon_manager,
                        CursorThemeManager* cursor_manager,
-                       QtThemeManager* qt_manager);
+                       QtThemeManager* qt_manager,
+                       ModeManager* mode_manager);
 
   /**
    * @brief Destroys the DBusManager instance.
@@ -169,10 +173,57 @@ class DBusManager {
    */
   std::string GetCurrentQtQuickTheme();
 
+  /**
+   * @brief Gets the current light/dark mode.
+   * @return "light" or "dark".
+   */
+  std::string GetMode();
+
+  /**
+   * @brief Sets the light/dark mode.
+   * @param mode Mode name, "light" or "dark".
+   * @return true on success, false on failure.
+   */
+  bool SetMode(const std::string& mode);
+
+  /**
+   * @brief Gets whether automatic light/dark toggling is enabled.
+   * @return true if auto-toggling is enabled.
+   */
+  bool GetAutoToggleEnabled();
+
+  /**
+   * @brief Enables or disables automatic light/dark toggling.
+   * @param enabled Whether auto-toggling should be enabled.
+   * @return true on success, false on failure.
+   */
+  bool SetAutoToggleEnabled(bool enabled);
+
+  /**
+   * @brief Gets the configured light mode start time.
+   * @return Time as an integer in HHMM 24-hour format.
+   */
+  int GetLightTime();
+
+  /**
+   * @brief Gets the configured dark mode start time.
+   * @return Time as an integer in HHMM 24-hour format.
+   */
+  int GetDarkTime();
+
+  /**
+   * @brief Sets the automatic toggling schedule.
+   * @param light_time Time to switch to light mode in HHMM 24-hour format.
+   * @param dark_time Time to switch to dark mode in HHMM 24-hour format.
+   * @return true on success, false on failure.
+   */
+  bool SetAutoToggleSchedule(int light_time, int dark_time);
+
   GtkThemeManager* gtk_manager_;
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
   QtThemeManager* qt_manager_;
+  ModeManager* mode_manager_;
   std::unique_ptr<sdbus::IConnection> connection_;
   std::unique_ptr<sdbus::IObject> adaptor_;
   std::atomic<bool> running_{false};

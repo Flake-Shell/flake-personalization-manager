@@ -146,18 +146,18 @@ class QtThemeManager {
    */
   std::string GetDarkQuickTheme() const;
 
+  /**
+   * @brief Applies the active themes for the current color scheme.
+   * @return true on success, false on failure.
+   */
+  bool ApplyActiveThemes() const;
+
  private:
   /**
    * @brief Checks if the system is currently in dark mode.
    * @return true if dark mode is active, false otherwise.
    */
   bool IsDarkMode() const;
-
-  /**
-   * @brief Applies the active themes for the current color scheme.
-   * @return true on success, false on failure.
-   */
-  bool ApplyActiveThemes() const;
 
   /**
    * @brief Applies the given themes to Qt configuration files.
