@@ -1,0 +1,261 @@
+name: Building Program
+run-name: Building ${{ github.repository }} (${{ github.ref_name }})
+
+# Pushing a version tag builds every package and publishes a GitHub release.
+# A manual run only builds: the packages are kept as workflow artifacts.
+# 推送版本标签会构建所有安装包并发布 Release；手动触发则只构建，不发布。
+#
+# Tags: 1.0.1, v1.0.1 or 1.0.1-2, where the part after "-" is the package
+# revision. It may carry a prefix, as in 1.0.0-arch1.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "[0-9]*"
+      - "v[0-9]*"
+
+permissions:
+  contents: read
+
+env:
+  BAZELISK_VERSION: v1.31.0
+  USE_BAZEL_VERSION: 9.3.3
+
+jobs:
+  prepare:
+    name: Version and changelog
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pkgver: ${{ steps.version.outputs.pkgver }}
+      pkgrel: ${{ steps.version.outputs.pkgrel }}
+      commits: ${{ steps.commits.outputs.commits }}
+      changes: ${{ steps.changelog.outputs.changes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Determine the version
+        id: version
+        run: |
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            if [[ ! $GITHUB_REF_NAME =~ ^v?([0-9]+(\.[0-9]+)*)(-(arch|gxde|flake)?([1-9][0-9]*))?$ ]]; then
+              echo "::error::Not a version tag: $GITHUB_REF_NAME"
+              exit 1
+            fi
+            pkgver=${BASH_REMATCH[1]}
+            pkgrel=${BASH_REMATCH[5]:-1}
+          else
+            pkgver=$(sed -n 's/^pkgver=//p' arch/PKGBUILD)
+            pkgrel=$(sed -n 's/^pkgrel=//p' arch/PKGBUILD)
+          fi
+          echo "pkgver=$pkgver" >> "$GITHUB_OUTPUT"
+          echo "pkgrel=$pkgrel" >> "$GITHUB_OUTPUT"
+          echo "Version: $pkgver-$pkgrel"
+
+      # For the release notes. It compares the two highest version tags.
+      - name: Create changelog text
+        id: changelog
+        if: github.ref_type == 'tag'
+        uses: loopwerk/tag-changelog@v1
+        with:
+          token: ${{ github.token }}
+          exclude_types: bump
+
+      # For debian/changelog: commit subjects since the previous tag, one per line.
+      - name: Collect commits
+        id: commits
+        run: |
+          previous=$(git describe --tags --abbrev=0 HEAD^ 2>/dev/null || true)
+          delimiter="EOF_$(openssl rand -hex 8)"
+          {
+            echo "commits<<$delimiter"
+            git log --no-merges --format=%s "${previous:+$previous..}HEAD"
+            echo "$delimiter"
+          } | tee -a "$GITHUB_OUTPUT"
+
+  deb:
+    name: ${{ matrix.distro.name }} (${{ matrix.platform.arch }})
+    needs: prepare
+    runs-on: ${{ matrix.platform.runner }}
+    container: ${{ matrix.distro.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - { name: Debian 13, image: "debian:13", suffix: deb13 }
+          - { name: Ubuntu 26.04, image: "ubuntu:26.04", suffix: ubuntu26.04 }
+        platform:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl
+          apt-get build-dep -y --no-install-recommends ./
+
+      - name: Install Bazelisk
+        run: |
+          name=bazelisk-linux-$(dpkg --print-architecture)
+          url=https://github.com/bazelbuild/bazelisk/releases/download/$BAZELISK_VERSION
+          cd "$(mktemp -d)"
+          curl -fsSL --retry 3 -O "$url/$name" -O "$url/$name.sha256"
+          echo "$(cut -d' ' -f1 "$name.sha256")  $name" | sha256sum -c -
+          install -m755 "$name" /usr/local/bin/bazel
+
+      # The distribution goes into the version, as both build the same file names.
+      - name: Write debian/changelog
+        env:
+          VERSION: ${{ needs.prepare.outputs.pkgver }}-${{ needs.prepare.outputs.pkgrel }}+${{ matrix.distro.suffix }}
+          COMMITS: ${{ needs.prepare.outputs.commits }}
+        run: |
+          source=$(sed -n 's/^Source: //p' debian/control)
+          maintainer=$(sed -n 's/^Maintainer: //p' debian/control)
+          {
+            printf '%s (%s) unstable; urgency=medium\n\n' "$source" "$VERSION"
+            sed 's/^/  * /' <<< "${COMMITS:-Rebuild.}"
+            printf '\n -- %s  %s\n\n' "$maintainer" "$(date -R)"
+            cat debian/changelog
+          } > /tmp/changelog
+          cp /tmp/changelog debian/changelog
+          dpkg-parsechangelog
+
+      # debhelper points HOME into the source tree, where Bazel must not write.
+      - name: Build the package
+        env:
+          BAZEL: bazel --output_user_root=/tmp/bazel
+          BAZELISK_HOME: /tmp/bazelisk
+          DEB_BUILD_OPTIONS: noautodbgsym
+        run: |
+          dpkg-buildpackage -us -uc -b
+          mkdir dist
+          mv ../*.deb dist/
+
+      - name: Check that the package installs
+        run: |
+          apt-get install -y --no-install-recommends ./dist/*.deb
+          test -x /usr/bin/flake-sni-server
+          if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.distro.suffix }}-${{ matrix.platform.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  arch:
+    name: Arch Linux (${{ matrix.arch }})
+    needs: prepare
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+            image: archlinux:base-devel
+          # Arch has no official aarch64 image; this one is Arch Linux ARM.
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            image: menci/archlinuxarm:base-devel
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # git comes before the checkout: the PKGBUILD needs a real git checkout.
+      # Bazelisk provides bazel; Arch Linux ARM has no bazel package.
+      - name: Install build tools
+        run: |
+          # Docker on the ARM runners does not let pacman set up its download sandbox.
+          sed -i '/^\[options\]/a DisableSandbox' /etc/pacman.conf
+          pacman -Syu --noconfirm --needed git bazelisk
+
+      - uses: actions/checkout@v7
+
+      - name: Install build dependencies
+        run: |
+          source arch/PKGBUILD
+          pacman -S --noconfirm --needed "${depends[@]}" "${makedepends[@]}"
+
+      # makepkg refuses to run as root.
+      - name: Build the package
+        env:
+          PKGVER: ${{ needs.prepare.outputs.pkgver }}
+          PKGREL: ${{ needs.prepare.outputs.pkgrel }}
+        run: |
+          sed -i "s/^pkgver=.*/pkgver=$PKGVER/; s/^pkgrel=.*/pkgrel=$PKGREL/" arch/PKGBUILD
+          mkdir dist
+          useradd -m builder
+          chown -R builder: .
+          export HOME=/home/builder PKGDEST="$PWD/dist"
+          cd arch
+          runuser -u builder -- makepkg
+
+      - name: Check that the package installs
+        run: |
+          pacman -U --noconfirm dist/*.pkg.tar.*
+          test -x /usr/bin/flake-sni-server
+          if ldd /usr/bin/flake-sni-server | grep 'not found'; then exit 1; fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-arch-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Create release
+    needs: [prepare, deb, arch]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+
+      - name: Write release notes
+        env:
+          CHANGES: ${{ needs.prepare.outputs.changes }}
+        run: |
+          {
+            printf '%s\n\n' "$CHANGES"
+            echo "## Packages ・ 安装包"
+            echo
+            echo "| System ・ 系统 | amd64 / x86_64 | arm64 / aarch64 |"
+            echo "| --- | --- | --- |"
+            echo "| Arch Linux | \`*-x86_64.pkg.tar.*\` | \`*-aarch64.pkg.tar.*\` |"
+            echo "| Ubuntu 26.04 | \`*+ubuntu26.04_amd64.deb\` | \`*+ubuntu26.04_arm64.deb\` |"
+            echo "| Debian 13 | \`*+deb13_amd64.deb\` | \`*+deb13_arm64.deb\` |"
+          } > notes.md
+          tee -a "$GITHUB_STEP_SUMMARY" < notes.md
+
+      # A release that is already there gets the files, and the notes if it has none.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          if body=$(gh release view "$GITHUB_REF_NAME" --json body --jq .body 2> /dev/null); then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            [[ -n $body ]] || gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi
