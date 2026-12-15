@@ -1,0 +1,15 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+package(default_visibility = ["//visibility:public"])
+
+cc_library(
+    name = "material_color_manager",
+    srcs = ["material_color_manager.cc"],
+    hdrs = ["material_color_manager.h"],
+    deps = [
+        "//src/config_manager",
+        "@glib",
+        "@glib//:gio",
+        "@qt6//:widgets",
+    ],
+)
