@@ -164,6 +164,16 @@ bool MaterialColorManager::Initialize() {
     canonical = KDefaultVariant;
   }
   variant_ = canonical;
+
+  bool variant_saved =
+      config_->SetString(KConfigGroup, KVariantKey, variant_);
+  if (!variant_saved) {
+    return false;
+  }
+
+  if (!seed_color_.empty()) {
+    return config_->SetString(KConfigGroup, KSeedColorKey, seed_color_);
+  }
   return true;
 }
 

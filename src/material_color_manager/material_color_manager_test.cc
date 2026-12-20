@@ -146,6 +146,27 @@ TEST_F(MaterialColorManagerTest, DefaultVariantIsTonalSpot) {  // NOLINT
   MaterialColorManager manager(&config);
   ASSERT_TRUE(manager.Initialize());
   EXPECT_EQ(manager.GetVariant(), "tonal-spot");
+
+  ConfigManager reloaded_config;
+  ASSERT_TRUE(reloaded_config.Load());
+  EXPECT_EQ(reloaded_config.GetString("material_color", "variant", ""),
+            "tonal-spot");
+}
+
+TEST_F(MaterialColorManagerTest,
+       InitializePersistsCanonicalVariant) {  // NOLINT
+  ConfigManager config;
+  ASSERT_TRUE(config.Load());
+  ASSERT_TRUE(config.SetString("material_color", "variant", "invalid"));
+
+  MaterialColorManager manager(&config);
+  ASSERT_TRUE(manager.Initialize());
+  EXPECT_EQ(manager.GetVariant(), "tonal-spot");
+
+  ConfigManager reloaded_config;
+  ASSERT_TRUE(reloaded_config.Load());
+  EXPECT_EQ(reloaded_config.GetString("material_color", "variant", ""),
+            "tonal-spot");
 }
 
 TEST_F(MaterialColorManagerTest, SetVariantPersistsAndCanonicalizes) {  // NOLINT

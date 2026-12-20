@@ -79,6 +79,9 @@ bool WriteSetting(const char* key, const std::string& value) {
   gboolean success = g_settings_set_string(settings, key, value.c_str());
   if (success != FALSE) {
     g_settings_apply(settings);
+
+    // Sync GTK theme IMMEDIATELY.
+    g_settings_sync();
   }
   g_object_unref(settings);
   return success != FALSE;
