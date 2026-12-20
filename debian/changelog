@@ -1,3 +1,9 @@
+flake-personalization-manager (1.0.4-flake2) unstable; urgency=medium
+
+  * Fix unit test failing under CI for no GSettings schema is lacking from the containers.
+
+ -- CharOfString <root@charofstring.cc>  Sun, 20 Dec 2026 17:22:09 -0600
+
 flake-personalization-manager (1.0.4-flake1) unstable; urgency=medium
 
   * Fixed the issue that GTK & cursor theming not working under FlakeWM.

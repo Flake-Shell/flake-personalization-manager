@@ -2,7 +2,7 @@
 
 pkgname=flake-personalization-manager
 pkgver=1.0.4
-pkgrel=1
+pkgrel=2
 pkgdesc='Theme and appearance manager for Flake Shell'
 arch=('x86_64' 'aarch64')
 url='https://github.com/Flake-Shell/flake-personalization-manager'
