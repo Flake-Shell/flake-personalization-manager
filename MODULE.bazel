@@ -2,7 +2,7 @@
 
 module(
     name = "flake-personalization-manager",
-    version = "0.1.0",
+    version = "1.0.4",
 )
 
 bazel_dep(name = "platforms", version = "1.0.0")

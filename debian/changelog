@@ -1,3 +1,11 @@
+flake-personalization-manager (1.0.4-flake1) unstable; urgency=medium
+
+  * Fixed the issue that GTK & cursor theming not working under FlakeWM.
+  * Supports theme settings for Kvantum.
+  * Remember config after theme being set.
+
+ -- CharOfString <root@charofstring.cc>  Tue, 15 Dec 2026 16:44:38 -0600
+
 flake-personalization-manager (1.0.3-flake2) unstable; urgency=medium
 
   * Fixed Debian build by using sd-bus for flake-wm synchronization.
