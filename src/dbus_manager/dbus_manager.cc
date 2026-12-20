@@ -31,6 +31,7 @@
 #include "src/flake_wm_theme_sync/flake_wm_theme_sync.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/kvantum_theme_manager/kvantum_theme_manager.h"
 #include "src/material_color_manager/material_color_manager.h"
 #include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
@@ -58,9 +59,10 @@ constexpr char DBusInterface[] = "org.flake.PersonalizationManager";
 DBusManager::DBusManager(GtkThemeManager* gtk,
                          IconThemeManager* icon,
                          CursorThemeManager* cursor, QtThemeManager* qt,
+                         KvantumThemeManager* kvantum,
                          ModeManager* mode, MaterialColorManager* material)
     : gtk_manager_(gtk), icon_manager_(icon), cursor_manager_(cursor),
-      qt_manager_(qt), mode_manager_(mode),
+      qt_manager_(qt), kvantum_manager_(kvantum), mode_manager_(mode),
       material_color_manager_(material) {}  // NOLINT
 
 DBusManager::~DBusManager() {
@@ -248,6 +250,35 @@ void DBusManager::RegisterVTable() {
           .withSetter([this](const std::string& theme) {
             qt_manager_->SetDarkQuickTheme(theme);
           }),
+      sdbus::registerMethod("GetInstalledKvantumThemes")
+          .implementedAs([this] { return GetInstalledKvantumThemes(); })
+          .withOutputParamNames("themes"),
+      sdbus::registerMethod("GetCurrentKvantumTheme")
+          .implementedAs([this] { return GetCurrentKvantumTheme(); })
+          .withOutputParamNames("theme"),
+      sdbus::registerMethod("SetKvantumTheme")
+          .implementedAs([this](const std::string& light_theme,
+                                const std::string& dark_theme) {
+            return kvantum_manager_->SetThemes(light_theme, dark_theme);
+          })
+          .withInputParamNames("light_theme", "dark_theme")
+          .withOutputParamNames("success"),
+      sdbus::registerProperty("CurrentKvantumTheme")
+          .withGetter([this] { return GetCurrentKvantumTheme(); }),
+      sdbus::registerProperty("LightKvantumTheme")
+          .withGetter([this] {
+            return kvantum_manager_->GetLightModeTheme();
+          })
+          .withSetter([this](const std::string& theme) {
+            kvantum_manager_->SetLightModeTheme(theme);
+          }),
+      sdbus::registerProperty("DarkKvantumTheme")
+          .withGetter([this] {
+            return kvantum_manager_->GetDarkModeTheme();
+          })
+          .withSetter([this](const std::string& theme) {
+            kvantum_manager_->SetDarkModeTheme(theme);
+          }),
       sdbus::registerMethod("GetMode")
           .implementedAs([this] { return GetMode(); })
           .withOutputParamNames("mode"),
@@ -369,6 +400,14 @@ std::vector<std::string> DBusManager::GetInstalledQtQuickThemes() {
 
 std::string DBusManager::GetCurrentQtQuickTheme() {
   return qt_manager_->GetCurrentQuickTheme();
+}
+
+std::vector<std::string> DBusManager::GetInstalledKvantumThemes() {
+  return kvantum_manager_->GetInstalledThemes();
+}
+
+std::string DBusManager::GetCurrentKvantumTheme() {
+  return kvantum_manager_->GetCurrentTheme();
 }
 
 std::string DBusManager::GetMode() { return mode_manager_->GetMode(); }

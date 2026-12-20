@@ -26,6 +26,7 @@
 #include "src/dbus_manager/dbus_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/kvantum_theme_manager/kvantum_theme_manager.h"
 #include "src/material_color_manager/material_color_manager.h"
 #include "src/mode_manager/mode_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
@@ -63,10 +64,12 @@ int Main(int argc, char* argv[]) {
       flake::personalization::manager::CursorThemeManager>(config.get());
   auto qt_manager = std::make_unique<
       flake::personalization::manager::QtThemeManager>(config.get());
+  auto kvantum_manager = std::make_unique<
+      flake::personalization::manager::KvantumThemeManager>(config.get());
   auto mode_manager = std::make_unique<
       flake::personalization::manager::ModeManager>(
           config.get(), gtk_manager.get(), icon_manager.get(),
-          cursor_manager.get(), qt_manager.get());
+          cursor_manager.get(), qt_manager.get(), kvantum_manager.get());
   auto material_color_manager = std::make_unique<
       flake::personalization::manager::MaterialColorManager>(config.get());
 
@@ -74,7 +77,7 @@ int Main(int argc, char* argv[]) {
   auto dbus_manager = std::make_unique<
       flake::personalization::manager::DBusManager>(
           gtk_manager.get(), icon_manager.get(), cursor_manager.get(),
-          qt_manager.get(), mode_manager.get(),
+          qt_manager.get(), kvantum_manager.get(), mode_manager.get(),
           material_color_manager.get());
   if (!dbus_manager->Initialize()) {
     if (dbus_manager->IsAlreadyRunning()) {
@@ -133,6 +136,13 @@ int Main(int argc, char* argv[]) {
     return 1;
   }
   ABSL_LOG(INFO) << "Qt theme manager initialized";
+
+  // Initialize Kvantum theme manager.
+  if (!kvantum_manager->Initialize()) {
+    ABSL_LOG(ERROR) << "Failed to initialize Kvantum theme manager";
+    return 1;
+  }
+  ABSL_LOG(INFO) << "Kvantum theme manager initialized";
 
   // Sync Material Shell colors with flake-wm if it is already running.
   dbus_manager->SyncMaterialColorToFlakeWm();

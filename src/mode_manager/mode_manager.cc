@@ -37,6 +37,7 @@
 #include "src/cursor_theme_manager/cursor_theme_manager.h"
 #include "src/gtk_theme_manager/gtk_theme_manager.h"
 #include "src/icon_theme_manager/icon_theme_manager.h"
+#include "src/kvantum_theme_manager/kvantum_theme_manager.h"
 #include "src/qt_theme_manager/qt_theme_manager.h"
 
 namespace flake {
@@ -331,12 +332,14 @@ ModeManager::ModeManager(ConfigManager* config,
                          GtkThemeManager* gtk_manager,
                          IconThemeManager* icon_manager,
                          CursorThemeManager* cursor_manager,
-                         QtThemeManager* qt_manager)
+                         QtThemeManager* qt_manager,
+                         KvantumThemeManager* kvantum_manager)
     : config_(config),
       gtk_manager_(gtk_manager),
       icon_manager_(icon_manager),
       cursor_manager_(cursor_manager),
-      qt_manager_(qt_manager) {}  // NOLINT
+      qt_manager_(qt_manager),
+      kvantum_manager_(kvantum_manager) {}  // NOLINT
 
 bool ModeManager::Initialize() {
   if (config_ == nullptr) {
@@ -502,6 +505,9 @@ bool ModeManager::ApplyAllThemeManagers() const {
   }
   if (qt_manager_ != nullptr) {
     result = qt_manager_->ApplyActiveThemes() && result;
+  }
+  if (kvantum_manager_ != nullptr) {
+    result = kvantum_manager_->ApplyActiveTheme() && result;
   }
   return result;
 }

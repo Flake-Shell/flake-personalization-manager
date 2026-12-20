@@ -28,6 +28,9 @@ prints a message and exits with code 0.
 | `GetInstalledQtQuickThemes` | `() -> as` | Return installed QtQuick style names. |
 | `GetCurrentQtQuickTheme` | `() -> s` | Return the active QtQuick style name. |
 | `SetQtQuickTheme` | `(ss) -> b` | Set light and dark QtQuick styles. The style for the current color scheme is applied. |
+| `GetInstalledKvantumThemes` | `() -> as` | Return installed Kvantum theme names. |
+| `GetCurrentKvantumTheme` | `() -> s` | Return the active Kvantum theme name. |
+| `SetKvantumTheme` | `(ss) -> b` | Set light and dark Kvantum themes. The theme for the current color scheme is applied. |
 | `GetMode` | `() -> s` | Return the current mode, `light` or `dark`. |
 | `SetMode` | `(s) -> b` | Set the system mode to `light` or `dark` and apply matching themes. |
 | `GetAutoToggleEnabled` | `() -> b` | Return whether automatic toggling is enabled. |
@@ -59,6 +62,9 @@ prints a message and exits with code 0.
 | `CurrentQtQuickTheme` | `s` | read-only | Currently active QtQuick style. |
 | `LightQtQuickTheme` | `s` | read-write | QtQuick style configured for light mode. |
 | `DarkQtQuickTheme` | `s` | read-write | QtQuick style configured for dark mode. |
+| `CurrentKvantumTheme` | `s` | read-only | Currently active Kvantum theme. |
+| `LightKvantumTheme` | `s` | read-write | Kvantum theme configured for light mode. |
+| `DarkKvantumTheme` | `s` | read-write | Kvantum theme configured for dark mode. |
 | `CurrentMode` | `s` | read-only | Current mode, `light` or `dark`. |
 | `AutoToggleEnabled` | `b` | read-write | Whether automatic toggling is enabled. |
 | `LightTime` | `i` | read-only | Configured light mode start time in `HHMM` format. |
@@ -169,6 +175,16 @@ busctl --user call org.flake.PersonalizationManager \
 busctl --user call org.flake.PersonalizationManager \
   /org/flake/PersonalizationManager \
   org.flake.PersonalizationManager SetQtQuickTheme ss "Basic" "Material"
+
+# List installed Kvantum themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager GetInstalledKvantumThemes
+
+# Set light and dark Kvantum themes
+busctl --user call org.flake.PersonalizationManager \
+  /org/flake/PersonalizationManager \
+  org.flake.PersonalizationManager SetKvantumTheme ss "KvArc" "KvArcDark"
 
 # Set system mode to dark or light
 busctl --user call org.flake.PersonalizationManager \

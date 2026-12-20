@@ -121,6 +121,10 @@ dark_theme=Darkly
 light_theme=Basic
 dark_theme=Material
 
+[kvantum]
+light_theme=KvArc
+dark_theme=KvArcDark
+
 [mode]
 mode=light
 auto_toggle=false
@@ -149,7 +153,7 @@ The program applies the configured theme for the current system color scheme
 when it starts. Qt settings are also written to `qt6ct/qt6ct.conf`,
 `qt5ct/qt5ct.conf`, `QtProject/qtquickcontrols2.conf`, and
 `environment.d/60-flake-personalization-manager.conf` in the configuration
-directory.
+directory. Kvantum theme settings are written to `Kvantum/kvantum.kvconfig`.
 
 Auto-toggling is implemented with standard user cron jobs. When it is enabled,
 the service installs a managed block in the user crontab that calls

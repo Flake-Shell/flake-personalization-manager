@@ -11,6 +11,7 @@ cc_library(
         "//src/flake_wm_theme_sync",
         "//src/gtk_theme_manager",
         "//src/icon_theme_manager",
+        "//src/kvantum_theme_manager",
         "//src/material_color_manager",
         "//src/mode_manager",
         "//src/qt_theme_manager",
