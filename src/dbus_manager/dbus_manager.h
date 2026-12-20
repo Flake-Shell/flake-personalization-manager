@@ -35,6 +35,7 @@ namespace manager {
 class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
+class KvantumThemeManager;
 class MaterialColorManager;
 class ModeManager;
 class QtThemeManager;
@@ -58,6 +59,8 @@ class DBusManager {
    *                       Must outlive this DBusManager instance.
    * @param qt_manager Pointer to the Qt theme manager to delegate to.
    *                   Must outlive this DBusManager instance.
+   * @param kvantum_manager Pointer to the Kvantum theme manager to delegate to.
+   *                        Must outlive this DBusManager instance.
    * @param mode_manager Pointer to the mode manager to delegate to.
    *                     Must outlive this DBusManager instance.
    * @param material_color_manager Pointer to the Material color manager to
@@ -68,6 +71,7 @@ class DBusManager {
                        IconThemeManager* icon_manager,
                        CursorThemeManager* cursor_manager,
                        QtThemeManager* qt_manager,
+                       KvantumThemeManager* kvantum_manager,
                        ModeManager* mode_manager,
                        MaterialColorManager* material_color_manager);
 
@@ -189,6 +193,18 @@ class DBusManager {
   std::string GetCurrentQtQuickTheme();
 
   /**
+   * @brief Gets list of installed Kvantum themes.
+   * @return Vector of theme names.
+   */
+  std::vector<std::string> GetInstalledKvantumThemes();
+
+  /**
+   * @brief Gets the current Kvantum theme.
+   * @return Current theme name.
+   */
+  std::string GetCurrentKvantumTheme();
+
+  /**
    * @brief Gets the current light/dark mode.
    * @return "light" or "dark".
    */
@@ -264,6 +280,7 @@ class DBusManager {
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
   QtThemeManager* qt_manager_;
+  KvantumThemeManager* kvantum_manager_;
   ModeManager* mode_manager_;
   MaterialColorManager* material_color_manager_;
   std::unique_ptr<sdbus::IConnection> connection_;

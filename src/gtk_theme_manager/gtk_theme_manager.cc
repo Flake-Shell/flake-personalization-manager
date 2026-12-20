@@ -20,12 +20,18 @@
 #include <gio/gio.h>
 #include <glib-object.h>
 #include <glib.h>
+#include <systemd/sd-bus.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <string>
+#include <system_error>
 #include <vector>
+
+#include "absl/log/absl_log.h"
 
 #include "src/config_manager/config_manager.h"
 
@@ -43,6 +49,109 @@ constexpr char KDarkModeValue[] = "prefer-dark";
 constexpr char KConfigGroup[] = "gtk";
 constexpr char KLightThemeKey[] = "light_theme";
 constexpr char KDarkThemeKey[] = "dark_theme";
+constexpr char KGtkSettingsGroup[] = "Settings";
+constexpr char KGtkSettingsThemeKey[] = "gtk-theme-name";
+constexpr char KWlcomThemeService[] = "top.gxde.Wlcom.Theme";
+constexpr char KWlcomThemeObjectPath[] = "/top/gxde/Wlcom/Theme";
+constexpr char KWlcomThemeInterface[] = "top.gxde.Wlcom.Theme";
+constexpr uint64_t KCallTimeoutUsec = 1000000;
+
+// Returns the user configuration base directory.
+std::string GetConfigBaseDir() {
+  const char* xdg_config_home = std::getenv("XDG_CONFIG_HOME");
+  if (xdg_config_home != nullptr) {
+    std::string xdg_dir(xdg_config_home);
+    if (!xdg_dir.empty()) {
+      return xdg_dir;
+    }
+  }
+
+  const char* home = std::getenv("HOME");
+  if (home != nullptr) {
+    std::string home_dir(home);
+    if (!home_dir.empty()) {
+      return home_dir + "/.config";
+    }
+  }
+
+  return "";
+}
+
+// Writes a string value to an INI key file, preserving existing keys.
+bool WriteKeyFileValue(const std::string& path, const std::string& group,
+                       const std::string& key, const std::string& value) {
+  if (path.empty()) {
+    return false;
+  }
+
+  GKeyFile* key_file = g_key_file_new();
+  if (fs::exists(path)) {
+    GError* load_error = nullptr;
+    g_key_file_load_from_file(key_file, path.c_str(), G_KEY_FILE_KEEP_COMMENTS,
+                              &load_error);
+    if (load_error != nullptr) {
+      g_error_free(load_error);
+    }
+  }
+
+  g_key_file_set_string(key_file, group.c_str(), key.c_str(), value.c_str());
+
+  fs::path file_path(path);
+  std::error_code error_code;
+  fs::create_directories(file_path.parent_path(), error_code);
+  if (error_code) {
+    g_key_file_free(key_file);
+    return false;
+  }
+
+  GError* save_error = nullptr;
+  gboolean saved = g_key_file_save_to_file(key_file, path.c_str(), &save_error);
+  if (save_error != nullptr) {
+    g_error_free(save_error);
+  }
+  g_key_file_free(key_file);
+  return saved != FALSE;
+}
+
+// Updates gtk-theme-name in gtk-3.0 and gtk-4.0 settings.ini files.
+bool WriteGtkSettingsFiles(const std::string& theme_name) {
+  std::string base = GetConfigBaseDir();
+  if (base.empty()) {
+    return false;
+  }
+  bool gtk3_ok = WriteKeyFileValue(base + "/gtk-3.0/settings.ini",
+                                   KGtkSettingsGroup, KGtkSettingsThemeKey,
+                                   theme_name);
+  bool gtk4_ok = WriteKeyFileValue(base + "/gtk-4.0/settings.ini",
+                                   KGtkSettingsGroup, KGtkSettingsThemeKey,
+                                   theme_name);
+  return gtk3_ok && gtk4_ok;
+}
+
+// Notifies FlakeWM of the active GTK theme via top.gxde.Wlcom.Theme.SetGTK.
+void SyncGtkThemeToFlakeWm(const std::string& theme_name) {
+  sd_bus* bus = nullptr;
+  int result = sd_bus_open_user(&bus);
+  if (result < 0) {
+    ABSL_LOG(INFO) << "Failed to open session bus for FlakeWM GTK sync: "
+                   << std::strerror(-result);
+    return;
+  }
+  (void)sd_bus_set_method_call_timeout(bus, KCallTimeoutUsec);
+
+  sd_bus_error error = SD_BUS_ERROR_NULL;
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
+  result = sd_bus_call_method(bus, KWlcomThemeService, KWlcomThemeObjectPath,
+                              KWlcomThemeInterface, "SetGTK", &error, nullptr,
+                              "s", theme_name.c_str());
+  if (result < 0) {
+    ABSL_LOG(INFO) << "FlakeWM Theme.SetGTK is not available: "
+                   << (error.message != nullptr ? error.message
+                                                : std::strerror(-result));
+  }
+  sd_bus_error_free(&error);
+  sd_bus_unref(bus);
+}
 
 // Reads a string value from gsettings.
 std::string ReadSetting(const char* key, const char* fallback) {
@@ -63,6 +172,9 @@ bool WriteSetting(const char* key, const std::string& value) {
   gboolean success = g_settings_set_string(settings, key, value.c_str());
   if (success != FALSE) {
     g_settings_apply(settings);
+
+    // Sync GTK theme immediately.
+    g_settings_sync();
   }
   g_object_unref(settings);
   return success != FALSE;
@@ -237,7 +349,10 @@ bool GtkThemeManager::IsDarkMode() const {
 }
 
 bool GtkThemeManager::ApplyTheme(const std::string& theme_name) const {
-  return WriteSetting(KGtkThemeKey, theme_name);
+  bool gsettings_ok = WriteSetting(KGtkThemeKey, theme_name);
+  bool files_ok = WriteGtkSettingsFiles(theme_name);
+  SyncGtkThemeToFlakeWm(theme_name);
+  return gsettings_ok && files_ok;
 }
 
 }  // namespace manager

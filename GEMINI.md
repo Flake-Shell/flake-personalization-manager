@@ -27,6 +27,7 @@ The project follows a modular architecture where each theme manager is a separat
 - **IconThemeManager**: Manages icon theme settings
 - **CursorThemeManager**: Manages cursor theme settings
 - **QtThemeManager**: Manages Qt theme settings (QWidget + QtQuick)
+- **KvantumThemeManager**: Manages Kvantum theme settings
 - **MaterialColorManager**: Generates Material Design colors and seeds from images
 - **FlakeWmThemeSync**: Pushes seed color and variant to flake-wm Material Shell
 - **ModeManager**: Handles light/dark mode switching and cron auto-toggling
@@ -59,6 +60,10 @@ The project follows a modular architecture where each theme manager is a separat
 - `GetCurrentQtQuickTheme() -> s`: Return the active QtQuick style name.
 - `SetQtQuickTheme(s light_theme, s dark_theme) -> b`: Set the QtQuick styles
   for light and dark modes and apply the style for the current color scheme.
+- `GetInstalledKvantumThemes() -> as`: Return installed Kvantum theme names.
+- `GetCurrentKvantumTheme() -> s`: Return the active Kvantum theme name.
+- `SetKvantumTheme(s light_theme, s dark_theme) -> b`: Set the Kvantum themes
+  for light and dark modes and apply the theme for the current color scheme.
 - `GetMode() -> s`: Return the current mode, `light` or `dark`.
 - `SetMode(s mode) -> b`: Set the system mode and apply matching themes.
 - `GetAutoToggleEnabled() -> b`: Return whether auto-toggling is enabled.
@@ -91,6 +96,9 @@ The project follows a modular architecture where each theme manager is a separat
 - `CurrentQtQuickTheme` (s, read-only): Currently active QtQuick style.
 - `LightQtQuickTheme` (s, read-write): QtQuick style configured for light mode.
 - `DarkQtQuickTheme` (s, read-write): QtQuick style configured for dark mode.
+- `CurrentKvantumTheme` (s, read-only): Currently active Kvantum theme.
+- `LightKvantumTheme` (s, read-write): Kvantum theme configured for light mode.
+- `DarkKvantumTheme` (s, read-write): Kvantum theme configured for dark mode.
 - `CurrentMode` (s, read-only): Current mode, `light` or `dark`.
 - `AutoToggleEnabled` (b, read-write): Whether auto-toggling is enabled.
 - `LightTime` (i, read-only): Configured light mode start time in `HHMM` format.
@@ -283,6 +291,7 @@ Currently implemented:
 - [x] Icon theme manager
 - [x] Cursor theme manager
 - [x] Qt theme manager
+- [x] Kvantum theme manager
 - [x] Mode manager
 - [x] Material color manager
 - [x] Auto-toggling (CORN)

@@ -8,6 +8,8 @@ cc_library(
     hdrs = ["cursor_theme_manager.h"],
     deps = [
         "//src/config_manager",
+        "//third_party:sdbus-cpp",
+        "@abseil-cpp//absl/log:absl_log",
         "@glib//:glib",
         "@glib//:gio",
     ],

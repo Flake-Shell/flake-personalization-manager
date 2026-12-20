@@ -28,6 +28,7 @@ class ConfigManager;
 class CursorThemeManager;
 class GtkThemeManager;
 class IconThemeManager;
+class KvantumThemeManager;
 class QtThemeManager;
 
 /**
@@ -46,13 +47,15 @@ class ModeManager {
    * @param icon_manager Pointer to the icon theme manager.
    * @param cursor_manager Pointer to the cursor theme manager.
    * @param qt_manager Pointer to the Qt theme manager.
+   * @param kvantum_manager Pointer to the Kvantum theme manager.
    *
    * All pointers must outlive this ModeManager instance.
    */
   ModeManager(ConfigManager* config, GtkThemeManager* gtk_manager,
               IconThemeManager* icon_manager,
               CursorThemeManager* cursor_manager,
-              QtThemeManager* qt_manager);
+              QtThemeManager* qt_manager,
+              KvantumThemeManager* kvantum_manager = nullptr);
   ~ModeManager() = default;
 
   ModeManager(const ModeManager&) = delete;
@@ -128,6 +131,7 @@ class ModeManager {
   IconThemeManager* icon_manager_;
   CursorThemeManager* cursor_manager_;
   QtThemeManager* qt_manager_;
+  KvantumThemeManager* kvantum_manager_;
   bool dark_mode_ = false;
   bool auto_toggle_enabled_ = false;
   int light_time_ = 700;

@@ -502,6 +502,8 @@ bool QtThemeManager::ApplyThemes(const std::string& widget_theme,
       GetQt6CtConfigPath(), KQtCtStyleGroup, KQtCtStyleKey, widget_theme);
   bool qt5ct_saved = WriteKeyFileValue(
       GetQt5CtConfigPath(), KQtCtStyleGroup, KQtCtStyleKey, widget_theme);
+  bool kde_saved = WriteKeyFileValue(
+      GetKdeGlobalsPath(), "KDE", "widgetStyle", widget_theme);
   bool quick_saved = WriteKeyFileValue(
       GetQtQuickConfigPath(), KQtQuickStyleGroup, KQtQuickStyleKey,
       quick_theme);
@@ -512,7 +514,7 @@ bool QtThemeManager::ApplyThemes(const std::string& widget_theme,
   content += "QT_QUICK_CONTROLS_CONF=" + GetQtQuickConfigPath() + "\n";
   bool env_saved = WriteTextFile(GetEnvironmentConfigPath(), content);
 
-  return qt6ct_saved && qt5ct_saved && quick_saved && env_saved;
+  return qt6ct_saved && qt5ct_saved && kde_saved && quick_saved && env_saved;
 }
 
 }  // namespace manager
