@@ -20,12 +20,17 @@
 #include <gio/gio.h>
 #include <glib-object.h>
 #include <glib.h>
+#include <systemd/sd-bus.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <string>
 #include <vector>
+
+#include "absl/log/absl_log.h"
 
 #include "src/config_manager/config_manager.h"
 
@@ -43,6 +48,86 @@ constexpr char KDarkModeValue[] = "prefer-dark";
 constexpr char KConfigGroup[] = "cursor";
 constexpr char KLightThemeKey[] = "light_theme";
 constexpr char KDarkThemeKey[] = "dark_theme";
+constexpr char KCursorSizeKey[] = "cursor-size";
+constexpr uint32_t KDefaultCursorSize = 24;
+constexpr char KWlcomServiceName[] = "com.kylin.Wlcom";
+constexpr char KWlcomSeatObjectPath[] = "/com/kylin/Wlcom/Seat";
+constexpr char KWlcomSeatInterface[] = "com.kylin.Wlcom.Seat";
+constexpr uint64_t KCallTimeoutUsec = 1000000;
+
+// Reads the configured cursor size from gsettings.
+uint32_t ReadCursorSize() {
+  GSettings* settings = g_settings_new(KGSettingsSchema);
+  gint size = g_settings_get_int(settings, KCursorSizeKey);
+  g_object_unref(settings);
+
+  if (size <= 0) {
+    return KDefaultCursorSize;
+  }
+  return static_cast<uint32_t>(size);
+}
+
+// Applies the cursor theme to all FlakeWM seats via com.kylin.Wlcom.Seat.
+void SyncCursorToFlakeWm(const std::string& theme_name, uint32_t size) {
+  sd_bus* bus = nullptr;
+  int result = sd_bus_open_user(&bus);
+  if (result < 0) {
+    ABSL_LOG(INFO) << "Failed to open session bus: "
+                   << std::strerror(-result);
+    return;
+  }
+
+  (void)sd_bus_set_method_call_timeout(bus, KCallTimeoutUsec);
+  sd_bus_error error = SD_BUS_ERROR_NULL;
+  sd_bus_message* reply = nullptr;
+
+  result = sd_bus_call_method(bus, KWlcomServiceName, KWlcomSeatObjectPath,
+                              KWlcomSeatInterface, "ListAllSeats", &error,
+                              &reply, "");
+  if (result < 0) {
+    ABSL_LOG(INFO) << "FlakeWM Seat interface is not available: "
+                   << (error.message != nullptr ? error.message
+                                                : std::strerror(-result));
+    sd_bus_error_free(&error);
+    sd_bus_unref(bus);
+    return;
+  }
+  sd_bus_error_free(&error);
+
+  std::vector<std::string> seats;
+  result = sd_bus_message_enter_container(reply, 'a', "(ss)");
+  if (result >= 0) {
+    while ((result = sd_bus_message_enter_container(reply, 'r', "ss")) > 0) {
+      const char* seat_name = nullptr;
+      const char* seat_json = nullptr;
+      if (sd_bus_message_read(reply, "ss", &seat_name, &seat_json) >= 0 &&
+          seat_name != nullptr && seat_name[0] != '\0') {
+        seats.emplace_back(seat_name);
+      }
+      sd_bus_message_exit_container(reply);
+    }
+    sd_bus_message_exit_container(reply);
+  }
+  sd_bus_message_unref(reply);
+
+  for (const std::string& seat : seats) {
+    sd_bus_error set_error = SD_BUS_ERROR_NULL;
+    result = sd_bus_call_method(bus, KWlcomServiceName, KWlcomSeatObjectPath,
+                                KWlcomSeatInterface, "SetCursor", &set_error,
+                                nullptr, "ssu", seat.c_str(),
+                                theme_name.c_str(), size);
+    if (result < 0) {
+      ABSL_LOG(WARNING) << "Failed to set FlakeWM cursor for seat " << seat
+                        << ": "
+                        << (set_error.message != nullptr
+                                ? set_error.message
+                                : std::strerror(-result));
+    }
+    sd_bus_error_free(&set_error);
+  }
+
+  sd_bus_unref(bus);
+}
 
 // Reads a string value from gsettings.
 std::string ReadSetting(const char* key, const char* fallback) {
@@ -237,7 +322,9 @@ bool CursorThemeManager::IsDarkMode() const {
 }
 
 bool CursorThemeManager::ApplyTheme(const std::string& theme_name) const {
-  return WriteSetting(KCursorThemeKey, theme_name);
+  bool gsettings_ok = WriteSetting(KCursorThemeKey, theme_name);
+  SyncCursorToFlakeWm(theme_name, ReadCursorSize());
+  return gsettings_ok;
 }
 
 }  // namespace manager
