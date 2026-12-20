@@ -49,7 +49,22 @@ constexpr char KDefaultTheme[] = "Default";
 
 // Reads a string value from gsettings.
 std::string ReadSetting(const char* key, const char* fallback) {
-  GSettings* settings = g_settings_new(KGSettingsSchema);
+  GSettingsSchemaSource* source = g_settings_schema_source_get_default();
+  if (source == nullptr) {
+    return fallback;
+  }
+
+  GSettingsSchema* schema =
+      g_settings_schema_source_lookup(source, KGSettingsSchema, TRUE);
+  if (schema == nullptr) {
+    return fallback;
+  }
+
+  GSettings* settings = g_settings_new_full(schema, nullptr, nullptr);
+  g_settings_schema_unref(schema);
+  if (settings == nullptr) {
+    return fallback;
+  }
   gchar* value = g_settings_get_string(settings, key);
   std::string result = fallback;
   if (value != nullptr) {

@@ -164,7 +164,7 @@
     "//third_party:glib_extension.bzl%glib": {
       "general": {
         "bzlTransitiveDigest": "AukU+L9cPziil4O0DLOZTq0URuUUtfkJMS4AgyidO5M=",
-        "usagesDigest": "vLYGZQ2ZpOpNJzSECDvfgfZipmJAtfaJTtCVtxojbqE=",
+        "usagesDigest": "DAAXpGqZ83aA9L7X89Vm/GDwf5O8RhZq/TjYaXC3zQs=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "glib": {
@@ -177,7 +177,7 @@
     "//third_party:qt_extension.bzl%qt6": {
       "general": {
         "bzlTransitiveDigest": "b7qQ/eC6N81btuYmsC7EDClekbHCzKod6ekDuQzDpE0=",
-        "usagesDigest": "hgVKitnTGThqNkKjKCunwXULJZFEy8kqTmkKEEwlUNE=",
+        "usagesDigest": "QhcpMS4ygMp4JOyvewZJ3NBwvtQWOkrzgH1niExgqcA=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "qt6": {
